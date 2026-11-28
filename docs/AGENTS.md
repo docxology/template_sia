@@ -36,11 +36,17 @@ Agents must read [`agent_instructions.md`](agent_instructions.md) before editing
 
 ## Verification commands
 
+Register the standalone checkout with [Set up the runner](quickstart.md#set-up-the-runner).
+From the pinned Template root, follow [Verify and render](quickstart.md#verify-and-render)
+for coverage, task layout validation, fixture replay, and manuscript verification.
+
+Check the registered checkout's tests for mock usage:
+
 ```bash
-uv run python scripts/pipeline/stage_01_test.py --project templates/template_sia --project-only
-uv run python scripts/runner/execute_pipeline.py --project templates/template_sia --mode core --skip-infra
-grep -r "unittest.mock\|MagicMock\|@patch" projects/templates/template_sia/tests/ || echo "Clean"
+grep -r "unittest.mock\|MagicMock\|@patch" "$project/tests/"
 ```
+
+A clean search prints nothing and exits with status 1.
 
 ## See also
 
