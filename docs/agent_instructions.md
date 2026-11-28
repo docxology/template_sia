@@ -20,10 +20,13 @@ Read this file before modifying any file in this project.
 
 ## Verification checklist
 
-Before submitting changes:
+Before submitting changes to the standalone project, follow the
+[verification checklist](AGENTS.md#verification-commands) for the registered
+working checkout.
+
+When editing the bundled exemplar, run the drift audit from the Template
+repository root:
 
 ```bash
-uv run python scripts/pipeline/stage_01_test.py --project templates/template_sia --project-only
-uv run python -m infrastructure.sia.cli validate projects/templates/template_sia/tasks/mini_classify
 uv run python scripts/audit/check_template_drift.py --strict --project templates/template_sia
 ```
