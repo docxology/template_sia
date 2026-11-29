@@ -115,7 +115,8 @@ def write_sia_metric_progression(project_root: Path) -> Path:
     # axes cosmetics
     ax.set_xlabel("Generation", fontsize=10, color=_INK)
     ax.set_ylabel(str(metric_name).capitalize(), fontsize=10, color=_INK)
-    ax.set_title("SIA metric progression", fontsize=11, color=_INK, pad=10)
+    # Leave room for value labels above points at the top of the axes.
+    ax.set_title("SIA metric progression", fontsize=11, color=_INK, pad=24)
     ax.xaxis.set_major_locator(mticker.MaxNLocator(integer=True))
     _pct = max(values, default=0) <= 1.0
     if _pct:
