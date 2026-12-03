@@ -6,6 +6,7 @@ paper from the resulting metrics. A local subprocess mode exercises the same
 evaluation with the bundled reference classifier.
 
 - [Setup, run, and verification](quickstart.md)
+- [Recorded fixture reference and metrics](reference/README.md)
 - [Architecture](architecture.md), [task layout and tokens](syntax_guide.md),
   and [test design](testing_philosophy.md)
 - [Rendering pipeline](rendering_pipeline.md), [output inventory](output_conventions.md),
