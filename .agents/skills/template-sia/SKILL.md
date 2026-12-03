@@ -9,8 +9,7 @@ tags: [exemplar, sia, self-improvement, harness]
 
 # template-sia
 
-Project-scoped skill for the in-repo exemplar at
-`projects/templates/template_sia/`. Load this when working inside the project.
+Project-scoped skill for the standalone SIA exemplar. The [quick start](../../../docs/quickstart.md) registers it under the pinned Template runner.
 
 ## When to Use
 
@@ -40,5 +39,5 @@ Use the [pinned runner and verification guide](../../../docs/quickstart.md).
 
 - Project contract: [`AGENTS.md`](../../../AGENTS.md)
 - README: [`README.md`](../../../README.md)
-- TODO: [`TODO.md`](../../../docs/TODO.md)
+- TODO: [`docs/TODO.md`](../../../docs/TODO.md)
 - Exemplar roster: [`projects/AGENTS.md`](https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/projects/AGENTS.md)

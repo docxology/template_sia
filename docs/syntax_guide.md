@@ -34,10 +34,10 @@ tasks/<task_name>/
     reference_target_agent.py
 ```
 
-Validate with:
+From the pinned Template runner, use the project path set in the [quick start](quickstart.md#set-up-the-runner).
 
 ```bash
-uv run python -m infrastructure.sia.cli validate projects/templates/template_sia/tasks/mini_classify
+uv run python -m infrastructure.sia.cli validate "$project/tasks/mini_classify" --json
 ```
 
 ## `results.json` schema
@@ -52,4 +52,4 @@ uv run python -m infrastructure.sia.cli validate projects/templates/template_sia
 
 ## Cross-references
 
-Use Pandoc section labels in manuscript (`[@sec:methodology]`) consistent with other exemplars. See [`../docs/manuscript/preamble.md`](../docs/manuscript/preamble.md) for LaTeX packages.
+Use Pandoc section labels in manuscript (`[@sec:methodology]`) consistent with other exemplars. See [the manuscript preamble](manuscript/preamble.md) for LaTeX packages.
