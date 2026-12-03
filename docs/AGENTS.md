@@ -17,7 +17,7 @@ Agents must read [`agent_instructions.md`](agent_instructions.md) before editing
 | [`agent_instructions.md`](agent_instructions.md) | Seven hard rules + verification checklist |
 | [`architecture.md`](architecture.md) | Layer boundaries and artifact tree |
 | [`testing_philosophy.md`](testing_philosophy.md) | Fixture replay, coverage, no mocks |
-| [`rendering_pipeline.md`](rendering_pipeline.md) | Stage 02 → variables → Stage 05 |
+| [`rendering_pipeline.md`](rendering_pipeline.md) | Fixture replay → Stage 03 hydration and render → Stage 04 validation |
 | [`style_guide.md`](style_guide.md) | Python conventions under `src/` |
 | [`syntax_guide.md`](syntax_guide.md) | Manuscript `{{SIA_*}}` tokens |
 | [`quickstart.md`](quickstart.md) | Minimal command sequence |

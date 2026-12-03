@@ -5,7 +5,7 @@ manuscript. The harness and renderer come from the pinned Template checkout.
 
 ## Set up the runner
 
-Install Python 3.15, uv, Pandoc 3.14, matching pandoc-crossref v0.3.26b, and
+Install Python 3.14, uv, Pandoc 3.14, matching pandoc-crossref v0.3.26b, and
 XeLaTeX with the [Template TeX packages](https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/README.md#L565-L574).
 Set `SIA_CHECKOUT` to the absolute path of this repository. From its parent
 directory, run:
@@ -14,7 +14,7 @@ directory, run:
 git clone https://github.com/docxology/template.git sia-template-runner
 cd sia-template-runner
 git checkout --detach 87704feae0a4490ef7dad9c931d268e8c30273c2
-uv sync --locked --python 3.15
+uv sync --locked --python 3.14
 project=projects/working/template_sia
 mkdir -p projects/working
 git -C "$SIA_CHECKOUT" worktree add --detach "$PWD/$project" HEAD
