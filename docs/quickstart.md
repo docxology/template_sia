@@ -27,14 +27,15 @@ tracked publication snapshot in your original checkout available for comparison.
 ## Verify and render
 
 From the pinned Template checkout, use the default offline test profile,
-validate the public task layout, execute fixture replay, and render.
+validate the public task layout, execute fixture replay, and render. The
+commands use the environment provisioned by `uv sync`.
 
 ```sh
-uv run pytest "$project/tests" --cov="$project/src" --cov-fail-under=90
-uv run python -m infrastructure.sia.cli validate "$project/tasks/mini_classify" --json
-uv run python "$project/scripts/run_sia_loop.py"
-uv run python scripts/pipeline/stage_03_render.py --project working/template_sia
-uv run python scripts/pipeline/stage_04_validate.py --project working/template_sia
+uv run --offline --no-sync pytest "$project/tests" --cov="$project/src" --cov-fail-under=90
+uv run --offline --no-sync python -m infrastructure.sia.cli validate "$project/tasks/mini_classify" --json
+uv run --offline --no-sync python "$project/scripts/run_sia_loop.py"
+uv run --offline --no-sync python scripts/pipeline/stage_03_render.py --project working/template_sia
+uv run --offline --no-sync python scripts/pipeline/stage_04_validate.py --project working/template_sia
 ```
 
 The replay produces three generations with the same held-out accuracy. The
@@ -45,8 +46,11 @@ for run data, figures, manuscript PDF and HTML, and validation receipts.
 Check authored links from the original checkout:
 
 ```sh
-lychee --offline README.md STANDALONE.md AGENTS.md 'docs/**/*.md'
-git diff --check
+(
+  cd "$SIA_CHECKOUT" || exit
+  lychee --offline README.md STANDALONE.md AGENTS.md 'docs/**/*.md'
+)
+git -C "$SIA_CHECKOUT" diff --check
 ```
 
 ## Run the local reference classifier

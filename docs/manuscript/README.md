@@ -1,7 +1,10 @@
 # Self-Improvement Agent Harness manuscript
 
 The authored source for the [reproducible render](../quickstart.md#verify-and-render).
-[Publication status](../manuscript_status.md) is recorded in the documentation.
+Read the tracked publication snapshot as [PDF](../../output/pdf/template_sia_combined.pdf)
+or [combined HTML](../../output/web/index.html). The [fixture evidence](../reference/evidence.md)
+explains how to inspect the replay metrics. See the
+[manuscript status](../manuscript_status.md) for the authored section inventory.
 
 1. [Abstract](00_abstract.md)
 2. [Introduction](01_introduction.md)

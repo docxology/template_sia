@@ -16,5 +16,7 @@
 | `output/reports/validation_report.md`, `output/reports/rendered_provenance.json` | Stage 04 | Validation and build provenance |
 | `output/pdf/template_sia_combined.pdf` | Stage 03 (`stage_03_render.py`) | Validation, publication |
 
-The tracked `output/` tree is a publication snapshot. Regenerate the outputs
+The tracked [publication snapshot](../output/) includes the
+[combined PDF](../output/pdf/template_sia_combined.pdf) and
+[combined HTML](../output/web/index.html). Regenerate the outputs
 in a disposable checkout using the [build guide](quickstart.md).

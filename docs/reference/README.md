@@ -7,6 +7,8 @@ synthetic feature. Use the [public feature guide](public_data.md) and
 
 - [Fixture evidence](evidence.md) shows how to read the saved metrics and
   verify the run mode.
+- [Scripts](scripts.md) shows the fixture replay and manuscript hydration
+  commands from the pinned runner.
 - [Figures](figures.md) describes the manuscript plots. The
   [output inventory](../output_conventions.md) locates the plots and validation
   receipts.
