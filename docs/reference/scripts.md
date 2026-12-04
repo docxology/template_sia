@@ -4,12 +4,16 @@ Thin orchestrators for the SIA harness exemplar. All computation lives in
 `src/` (project adapter) and `infrastructure/` (Layer 1 harness); scripts only
 bootstrap import paths, parse flags, and delegate.
 
+From the pinned Template root, use the `project` path set in the
+[standalone quickstart](../quickstart.md#set-up-the-runner). Its disposable
+worktree receives all generated outputs.
+
 ## Inventory
 
 | Script | Purpose | Delegates to | Run command |
 | --- | --- | --- | --- |
-| `run_sia_loop.py` | Run the SIA loop and write all run artifacts | `src/loop.py::run_sia_loop_project()` | `uv run python scripts/run_sia_loop.py [--project-root DIR] [--live-sia]` |
-| `z_generate_manuscript_variables.py` | Persist manuscript variables and hydrate `{{SIA_*}}` tokens | `src/reports.py::write_manuscript_variables()` + `compute_variables()`; `infrastructure.rendering.manuscript_injection.write_resolved_manuscript_tree()` | `uv run python scripts/z_generate_manuscript_variables.py` |
+| `run_sia_loop.py` | Run the SIA loop and write all run artifacts | `src/loop.py::run_sia_loop_project()` | `uv run --offline --no-sync python "$project/scripts/run_sia_loop.py" [--project-root DIR]` |
+| `z_generate_manuscript_variables.py` | Persist manuscript variables and hydrate `{{SIA_*}}` tokens | `src/reports.py::write_manuscript_variables()` + `compute_variables()`; `infrastructure.rendering.manuscript_injection.write_resolved_manuscript_tree()` | `uv run --offline --no-sync python "$project/scripts/z_generate_manuscript_variables.py"` |
 
 ## `run_sia_loop.py`
 
@@ -18,13 +22,11 @@ project `docs/manuscript/config.yaml` (defaults apply when absent), replays reco
 by default, then writes derived artifacts.
 
 ```bash
-uv run python scripts/run_sia_loop.py             # deterministic fixture replay
-uv run python scripts/run_sia_loop.py --live-sia  # bounded subprocess target
+uv run --offline --no-sync python "$project/scripts/run_sia_loop.py"
 ```
 
-Flags: `--project-root DIR` (default: this project root), `--live-sia` (run the
-reference agent as a bounded subprocess; optional Ollama feedback is configured
-by `project_config.sia.llm_model`, never a flag).
+The optional `--project-root DIR` flag defaults to the registered checkout
+that contains this script.
 
 Module logic:
 
@@ -46,7 +48,7 @@ Post-analysis token hydration. Fails fast if `output/runs/run_<run_id>/run_summa
 is missing — run `run_sia_loop.py` first.
 
 ```bash
-uv run python scripts/z_generate_manuscript_variables.py
+uv run --offline --no-sync python "$project/scripts/z_generate_manuscript_variables.py"
 ```
 
 Module logic:
