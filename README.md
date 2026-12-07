@@ -1,5 +1,7 @@
 # Self-Improvement Agent Harness
 
+**Publication:** Self-Improvement Agent Harness — Daniel Ari Friedman. Archived on Zenodo: [10.5281/zenodo.20453879](https://doi.org/10.5281/zenodo.20453879) · [Cite this work](CITATION.cff)
+
 The SIA exemplar replays recorded generations for a small threshold
 classifier. Every bundled threshold scores the same on the held-out data,
 so the result demonstrates reproducible evaluation and threshold robustness.
