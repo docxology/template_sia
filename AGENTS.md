@@ -13,12 +13,13 @@ Decision memory and verifier hardening follow [`docs/rules/memory_and_decision_r
 
 | Path | Role |
 | --- | --- |
-| `src/loop.py` | Layer-2 adapter: builds `RunConfig`, selects fixtures, invokes `infrastructure.sia.run_sia_loop`, and writes project artifacts |
-| `src/loop_config.py` | Reads `project_config.sia` from `docs/manuscript/config.yaml` |
-| `src/reports.py` | Loop markdown report + `{{SIA_*}}` manuscript variables |
-| `src/fixtures/recorded_generations/` | Fixture replay for gens 1–3 (default CI) |
-| `tasks/mini_classify/` | Public/private task split + `evaluate.py` |
-| `scripts/run_sia_loop.py` | Thin orchestrator (`--project-root`, `--live-sia`) |
+|  `src/template_sia/loop/loop.py` | Layer-2 adapter: builds `RunConfig`, selects fixtures, invokes `infrastructure.sia.run_sia_loop`, and writes project artifacts |
+|  `src/template_sia/loop/loop_config.py` | Reads `project_config.sia` from `manuscript/config.yaml` |
+|  `src/template_sia/manuscript/reports.py` | Loop markdown report + `{{SIA_*}}` manuscript variables |
+|  `src/template_sia/fixtures/recorded_generations/` | Fixture replay for gens 1–3 (default CI) |
+| `tasks/mini_classify/` | Public/private task split (`data/public/` + `data/private/`) with the scorer at `tasks/mini_classify/data/public/evaluate.py` |
+| `src/template_sia/loop/live_proposals.py` | Bounded local Ollama numeric proposals, Docker evaluation, frozen holdout, diff/rollback/approval receipts |
+| `scripts/run_sia_loop.py` | Thin orchestrator (`--project-root`, `--live-sia`, `--live-proposals`) |
 | `scripts/z_generate_manuscript_variables.py` | Post-analysis token hydration |
 
 ## Run modes
@@ -26,19 +27,24 @@ Decision memory and verifier hardening follow [`docs/rules/memory_and_decision_r
 | Command | Behaviour |
 | --- | --- |
 | `uv run python scripts/run_sia_loop.py` | Fixture replay (deterministic) |
-| `… --live-sia` | Bounded subprocess target + evaluation; target code unchanged each generation (deterministic stub, no code mutation, no sandbox) |
-| `… --live-sia` (model set in `docs/manuscript/config.yaml`) | Live mode with Ollama feedback note written but **not applied to code**; the LLM model is read from `project_config.sia.llm_model` (see `src/loop_config.py`), not a CLI flag. Shipped empty (`llm_model: ""`) = no LLM feedback |
+| `… --live-sia` | Fixed reference subprocess diagnostics; unchanged target code, no live proposal acceptance |
+| `… --live-proposals --model <name> --container-image sha256:<id>` | Actual local Ollama threshold proposals; Docker-only evaluation, at most three generations, exact rollback, frozen held-out scoring |
 
-Live mode demonstrates the loop's execution/evaluation plumbing, not autonomous
-code modification. Fixture replay records real threshold variants but all score
+The reference diagnostic mode demonstrates execution/evaluation plumbing.
+The numeric proposal mode accepts only a finite threshold and rationale;
+arbitrary generated code, paths, host execution, and source application are
+outside its scope. Missing required tools or model block with exit 75 and a
+retained receipt. Fixture replay records real threshold variants but all score
 1.0 on the toy dataset, so it demonstrates deterministic replay and threshold
 robustness—not measured self-improvement. See
 [`../../../infrastructure/sia/AGENTS.md`](https://github.com/docxology/template/blob/main/infrastructure/sia/AGENTS.md).
 `project_config.sia.approval_mode` is typed and defaults to `fixture_replay`;
 forks must select `live_proposal` or `live_apply` only alongside the sandbox,
-diff, rollback, and owner-receipt contract in `src/approval.py`.
-The project adapter lives in `src/loop.py`; scripts only parse arguments, call
-that API, and present output paths.
+diff, rollback, and owner-receipt contract in `src/template_sia/loop/approval.py`.
+The reference adapter lives in `src/template_sia/loop/loop.py`, and the numeric
+proposal controller in `live_proposals.py`. Scripts parse arguments, call these
+APIs, and present output paths. See [`docs/live-numeric-proposals.md`](docs/live-numeric-proposals.md)
+for the sandbox and evidence contract.
 
 ## Validation profile
 
@@ -58,14 +64,15 @@ The harness exposes two validation surfaces:
 
 ## Testing
 
-Follow the [standalone quick start](docs/quickstart.md) to register this
-checkout under the pinned runner. Run the project tests from that runner
-using the registered project's `tests/` and `src/` paths.
+```bash
+uv run pytest projects/templates/template_sia/tests/ -m "not requires_ollama" -v
+uv run python scripts/pipeline/stage_01_test.py --project templates/template_sia --project-only
+```
 
 ## See also
 
 - [`README.md`](README.md)
-- [`docs/manuscript/AGENTS.md`](docs/manuscript/AGENTS.md)
+- [`manuscript/AGENTS.md`](manuscript/AGENTS.md)
 - [`../../../infrastructure/sia/AGENTS.md`](https://github.com/docxology/template/blob/main/infrastructure/sia/AGENTS.md)
 
 #

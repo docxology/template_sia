@@ -4,25 +4,28 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import shutil
+import subprocess
+import sys
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 from infrastructure.validation.content.figure_validator import validate_figure_registry
-from src.figures import write_all_figures
-from src.figures.figure_registry import FIGURE_SPECS
-from src.figures.sia_generation_heatmap import write_sia_generation_heatmap
-from src.figures.sia_improvement_delta import write_sia_improvement_delta
-from src.figures.sia_metrics import _fmt, write_sia_metric_progression
-from src.loop import run_sia_loop_project
+from template_sia.figures import write_all_figures
+from template_sia.figures.figure_registry import FIGURE_SPECS, write_figure_registry
+from template_sia.figures.sia_generation_heatmap import write_sia_generation_heatmap
+from template_sia.figures.sia_improvement_delta import write_sia_improvement_delta
+from template_sia.figures.sia_metrics import _fmt, write_sia_metric_progression
+from template_sia.loop.loop import run_sia_loop_project
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 # Markdown sections that reference each figure (single source of truth for captions).
 _MANUSCRIPT_SECTIONS = (
-    PROJECT_ROOT / "docs" / "manuscript" / "02_methodology.md",
-    PROJECT_ROOT / "docs" / "manuscript" / "03_results.md",
+    PROJECT_ROOT / "manuscript" / "02_methodology.md",
+    PROJECT_ROOT / "manuscript" / "03_results.md",
 )
 
 Copy = Callable[[Path], Path]
@@ -90,7 +93,9 @@ def test_figure_registry_validates_manuscript_references(tmp_path: Path, copy_pr
     registry = project / "output" / "figures" / "figure_registry.json"
 
     ok, issues = validate_figure_registry(
-        registry, project / "docs" / "manuscript", require_accessibility=True
+        registry,
+        project / "manuscript",
+        require_accessibility=True,
     )
 
     assert registry in paths
@@ -149,6 +154,33 @@ def test_write_sia_metric_progression_single_generation(tmp_path: Path, copy_pro
     assert out.is_file()
     assert out.stat().st_size > 0
 
+    # Collection can warm loop imports first; a real cold process must support the public figure API too.
+    expected_sha = hashlib.sha256(out.read_bytes()).hexdigest()
+    program = """
+import json
+from pathlib import Path
+import sys
+source = Path(sys.argv[1]).resolve()
+sys.path.insert(0, str(source))
+from template_sia.figures import write_sia_metric_progression
+from template_sia.figures import sia_metrics
+assert Path(sia_metrics.__file__).resolve() == source / 'template_sia/figures/sia_metrics.py'
+output = write_sia_metric_progression(Path(sys.argv[2]))
+print(json.dumps({'output': str(output), 'provider': str(sia_metrics.__file__)}))
+"""
+    cold = subprocess.run(
+        [sys.executable, "-I", "-B", "-c", program, str(PROJECT_ROOT / "src"), str(project)],
+        cwd=tmp_path,
+        env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1", MPLCONFIGDIR=str(tmp_path / "cold-mpl-cache")),
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+    )
+    assert cold.returncode == 0, cold.stdout + cold.stderr
+    assert Path(json.loads(cold.stdout)["output"]) == out
+    assert hashlib.sha256(out.read_bytes()).hexdigest() == expected_sha
+
 
 def test_write_sia_metric_progression_above_one_values(tmp_path: Path, copy_project_sandbox: Copy):
     """Metrics > 1.0 (e.g. F1 macro or raw counts) must use raw float formatting."""
@@ -177,3 +209,35 @@ def test_write_sia_metric_progression_empty_metrics(tmp_path: Path, copy_project
     out = write_sia_metric_progression(project)
     assert out.is_file()
     assert out.stat().st_size > 0
+
+
+def test_registry_alt_text_follows_alternate_generation_metrics(tmp_path: Path, copy_project_sandbox: Copy):
+    project = _make_minimal_project(
+        tmp_path,
+        copy_project_sandbox,
+        generations=[
+            {"generation": 1, "evaluation": {"metric_name": "accuracy", "metric_value": 0.4, "n_samples": 3}},
+            {"generation": 2, "evaluation": {"metric_name": "accuracy", "metric_value": 0.7, "n_samples": 6}},
+            {"generation": 3, "evaluation": {"metric_name": "accuracy", "metric_value": 0.5, "n_samples": 9}},
+        ],
+    )
+
+    payload = json.loads(write_figure_registry(project).read_text(encoding="utf-8"))
+    alt = {record["label"]: record["metadata"]["alt_text"] for record in payload["figures"]}
+
+    assert "40.0% to 50.0%" in alt["fig:sia-metric-progression"]
+    assert "sample counts range from 3 to 9" in alt["fig:sia-generation-heatmap"]
+    assert "1 positive, 1 negative, and 0 unchanged" in alt["fig:sia-improvement-delta"]
+    assert "cumulative change is +10.0%" in alt["fig:sia-improvement-delta"]
+    assert "holds accuracy at 1.0" not in " ".join(alt.values())
+
+
+def test_registry_alt_text_handles_empty_generation_history(tmp_path: Path, copy_project_sandbox: Copy):
+    project = _make_minimal_project(tmp_path, copy_project_sandbox, generations=[])
+
+    payload = json.loads(write_figure_registry(project).read_text(encoding="utf-8"))
+    alt = {record["label"]: record["metadata"]["alt_text"] for record in payload["figures"]}
+
+    assert "no generation points" in alt["fig:sia-metric-progression"]
+    assert "no metric data" in alt["fig:sia-generation-heatmap"]
+    assert "at least two generations" in alt["fig:sia-improvement-delta"]

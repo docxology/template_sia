@@ -9,7 +9,8 @@ tags: [exemplar, sia, self-improvement, harness]
 
 # template-sia
 
-Project-scoped skill for the standalone SIA exemplar. The [quick start](../../../docs/quickstart.md) registers it under the pinned Template runner.
+Project-scoped skill for the in-repo exemplar at
+`projects/templates/template_sia/`. Load this when working inside the project.
 
 ## When to Use
 
@@ -21,12 +22,19 @@ Project-scoped skill for the standalone SIA exemplar. The [quick start](../../..
 
 ## Quick Reference
 
-Use the [pinned runner and verification guide](../../../docs/quickstart.md).
+```bash
+# From the repository root
+uv run pytest projects/templates/template_sia/tests --cov=projects/templates/template_sia/src --cov-fail-under=90
+uv run python scripts/pipeline/stage_02_analysis.py --project templates/template_sia
+uv run python scripts/pipeline/stage_03_render.py --project templates/template_sia
+uv run python scripts/pipeline/stage_04_validate.py --project templates/template_sia
+uv run python scripts/pipeline/stage_05_copy.py --project templates/template_sia
+```
 
 ## Pitfalls
 
 - **Keep scripts thin.** Business logic belongs in `src/` or shared
-  `infrastructure/`, not in `scripts/`. `src/loop.py` owns the project adapter;
+  `infrastructure/`, not in `scripts/`. `src/template_sia/loop/loop.py` owns the project adapter;
   `scripts/run_sia_loop.py` only parses flags and presents result paths.
 - **No mocks.** All tests must use real data, real files, and real
   computation.
@@ -39,5 +47,5 @@ Use the [pinned runner and verification guide](../../../docs/quickstart.md).
 
 - Project contract: [`AGENTS.md`](../../../AGENTS.md)
 - README: [`README.md`](../../../README.md)
-- TODO: [`docs/TODO.md`](../../../docs/TODO.md)
-- Exemplar roster: [`projects/AGENTS.md`](https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/projects/AGENTS.md)
+- TODO: [`TODO.md`](../../../TODO.md)
+- Exemplar roster: [`projects/AGENTS.md`](../../../../../AGENTS.md)

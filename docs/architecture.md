@@ -31,15 +31,20 @@ flowchart TB
   LR --> CL
   LOOP --> TASK
   LR -->|live=False| FIX[src/fixtures/]
-  LR -->|live=True| REF
-  LR -.->|configured feedback model| LLM[infrastructure/llm]
+  LR -->|live=True| LLM[infrastructure/llm]
 ```
 
 | Layer | Location | Owns |
 | --- | --- | --- |
 | Layer 1 | `infrastructure/sia/` | Task validation, evaluation subprocess, context ledger, generation state machine |
-| Layer 2 | `src/` | Project config, fixture paths, `RunConfig` adapter, project artifact orchestration, manuscript variables, task-specific reference agent |
-| CLI | `scripts/` | Parse `--project-root` / `--live-sia`, call `src.loop.run_sia_loop_project()`, and print output paths |
+| Layer 2 | `projects/templates/template_sia/src/` | Project config, fixture paths, `RunConfig` adapter, project artifact orchestration, manuscript variables, task-specific reference agent |
+| CLI | `scripts/` | Parse `--project-root` / `--live-sia`, call `template_sia.loop.loop.run_sia_loop_project()`, and print output paths |
+
+The separate `--live-proposals` entry calls `loop/live_proposals.py`: a local
+Ollama numeric proposer, Docker-only target execution, public-only selection,
+and one final frozen held-out evaluation. Domain validation, HTTP transport,
+and sandbox execution live in separate Layer-2 modules. The detailed artifact
+and isolation contract is in [`live-numeric-proposals.md`](live-numeric-proposals.md).
 
 ## Generation artifact tree
 

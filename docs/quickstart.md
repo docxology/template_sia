@@ -1,68 +1,73 @@
-# Run the SIA exemplar
+# Quickstart — template_sia
 
-The standalone repository ships the project code, task, fixtures, and authored
-manuscript. The harness and renderer come from the pinned Template checkout.
+## First fixture replay: prepared project root
 
-## Set up the runner
+For an independent checkout, follow the genuine SDK-wheel recipe in
+[STANDALONE.md](../STANDALONE.md#standalone-environment). For a canonical
+checkout, prepare Root and this project's own environment through the
+[shared run surface](https://github.com/docxology/template/blob/main/projects/README.md#run-surface),
+then enter `projects/templates/template_sia/`. Initial dependency preparation
+may need package access; the default replay does not require a model service.
 
-Install Python 3.14, uv, Pandoc 3.14, matching pandoc-crossref v0.3.26b, and
-XeLaTeX with the [Template TeX packages](https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/README.md#L565-L574).
-Set `SIA_CHECKOUT` to the absolute path of this repository. From its parent
-directory, run:
-
-```sh
-git clone https://github.com/docxology/template.git sia-template-runner
-cd sia-template-runner
-git checkout --detach 87704feae0a4490ef7dad9c931d268e8c30273c2
-uv sync --locked --python 3.14
-project=projects/working/template_sia
-mkdir -p projects/working
-git -C "$SIA_CHECKOUT" worktree add --detach "$PWD/$project" HEAD
-mv "$project/output" "$(mktemp -d)/published-output"
+```bash
+.venv/bin/python scripts/run_sia_loop.py
+.venv/bin/python scripts/z_generate_manuscript_variables.py
 ```
 
-Use the disposable worktree for tests and regeneration. This keeps the
-tracked publication snapshot in your original checkout available for comparison.
+The replay prints report/summary paths and a generation count. It demonstrates
+the fixture-backed loop, not model performance or complete native acceptance.
 
-## Verify and render
+## Separate monorepo stage operations
 
-From the pinned Template checkout, use the default offline test profile,
-validate the public task layout, execute fixture replay, and render. The
-commands use the environment provisioned by `uv sync`.
+Return to the prepared monorepo root. These repository scripts are not shipped
+in an independent project; see the
+[dispatch guide](https://github.com/docxology/template/blob/main/docs/RUN_GUIDE.md).
 
-```sh
-uv run --offline --no-sync pytest "$project/tests" --cov="$project/src" --cov-fail-under=90
-uv run --offline --no-sync python -m infrastructure.sia.cli validate "$project/tasks/mini_classify" --json
-uv run --offline --no-sync python "$project/scripts/run_sia_loop.py"
-uv run --offline --no-sync python scripts/pipeline/stage_03_render.py --project working/template_sia
-uv run --offline --no-sync python scripts/pipeline/stage_04_validate.py --project working/template_sia
+```bash
+# Selected project test lane
+uv run --no-sync --offline python scripts/pipeline/stage_01_test.py --project templates/template_sia --project-only
+
+# Analysis only
+uv run --no-sync --offline python scripts/pipeline/stage_02_analysis.py --project templates/template_sia
+
+# Existing selected core pipeline, without its infrastructure-test stage
+uv run --no-sync --offline python scripts/runner/execute_pipeline.py --project templates/template_sia --mode core --skip-infra
 ```
 
-The replay produces three generations with the same held-out accuracy. The
-selected run and task come from the
-[configuration](manuscript/config.yaml). Inspect the [output inventory](output_conventions.md)
-for run data, figures, manuscript PDF and HTML, and validation receipts.
+## Bounded live numeric proposals (optional)
 
-Check authored links from the original checkout:
+Run the following command from the prepared project root, not the monorepo root.
+With Docker, an immutable local Python image ID, and the selected model already
+available from a loopback Ollama service:
 
-```sh
-(
-  cd "$SIA_CHECKOUT" || exit
-  lychee --offline README.md STANDALONE.md AGENTS.md 'docs/**/*.md'
-)
-git -C "$SIA_CHECKOUT" diff --check
+```bash
+.venv/bin/python scripts/run_sia_loop.py --live-proposals \
+  --model <local-model-name> --container-image sha256:<existing-local-image-id> \
+  --proposal-output-dir output/live_proposals_example
 ```
 
-## Run the local reference classifier
+The CLI model overrides `project_config.sia.llm_model`; the shipped empty value
+requires an explicit selection. No tool, image, or model is downloaded by the
+command. Missing capabilities block with exit 75. The target runs only in the
+restricted Docker container. Its numeric mutation scope, exact rollback,
+held-out boundary, and receipt files are described in
+[`live-numeric-proposals.md`](live-numeric-proposals.md).
 
-In the disposable worktree, after retaining any replay outputs you want to
-compare, run:
+`--live-sia` executes unchanged reference subprocess diagnostics. Its optional
+feedback note supplies no mutation or sandbox acceptance.
 
-```sh
-uv run python "$project/scripts/run_sia_loop.py" --live-sia
-```
+Default pipeline and CI use fixture replay (`live: false` in `manuscript/config.yaml`).
 
-This runs the bundled reference classifier in a subprocess with the configured
-timeout. The default empty `project_config.sia.llm_model` keeps it offline.
-A configured model uses an available local Ollama service for feedback notes.
-The harness copies the same classifier code into each live generation.
+## Deliverables
+
+- First fixture report: `output/reports/sia_loop_report.md` relative to the
+  project root (`projects/templates/template_sia/output/reports/sia_loop_report.md`
+  relative to the monorepo root).
+- Copied combined PDF, only after the selected monorepo pipeline/rendering:
+  `output/templates/template_sia/pdf/template_sia_combined.pdf` relative to the
+  monorepo root.
+
+Complete selected tests still require their declared Docker/image capabilities;
+actual Ollama acceptance additionally requires its prepared model service.
+Missing capabilities must not be converted into complete acceptance through
+skips. See [Optional hardening](../README.md#optional-hardening).

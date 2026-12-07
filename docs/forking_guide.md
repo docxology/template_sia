@@ -11,24 +11,24 @@ uv run python scripts/audit/copy_exemplar.py \
   --source templates/template_sia \
   --dest "projects/working/$NEW" \
   --new-name "$NEW"
-# Edit docs/manuscript/config.yaml (title, project_config.sia.task_name)
+# Edit manuscript/config.yaml (title, project_config.sia.task_name)
 # Replace tasks/mini_classify/ with your task tree
 # Record fixtures under src/fixtures/recorded_generations/ for CI replay
 uv run pytest "projects/working/$NEW/tests/" --cov="projects/working/$NEW/src" --cov-fail-under=90
 ```
 
-Private work stays under `projects/working/` (local-only). Promote to `projects/active/` in your private repo when ready to render — see [`docs/maintenance/private-projects-repo.md`](https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/docs/maintenance/private-projects-repo.md).
+Private work stays under `projects/working/` (local-only). Promote to `projects/active/` in your private repo when ready to render — see [`docs/maintenance/private-projects-repo.md`](../../../../docs/maintenance/private-projects-repo.md).
 
 ## REQUIRED vs AESTHETIC
 
 | Path | Status |
 | --- | --- |
-| `src/loop.py`, `src/reports.py`, `src/loop_config.py` | REQUIRED |
+| `src/template_sia/loop/loop.py`, `src/template_sia/manuscript/reports.py`, `src/template_sia/loop/loop_config.py` | REQUIRED |
 | `tasks/<name>/` with public/private split | REQUIRED |
 | `src/fixtures/recorded_generations/` | REQUIRED for default CI replay |
 | `scripts/run_sia_loop.py`, `scripts/z_generate_manuscript_variables.py` | REQUIRED |
 | `tests/` | REQUIRED (90% gate) |
-| `docs/manuscript/config.yaml`, `docs/manuscript/*.md`, `references.bib` | REQUIRED |
+| `manuscript/config.yaml`, `manuscript/*.md`, `references.bib` | REQUIRED |
 | `docs/*.md` | AESTHETIC (load-bearing for agents) |
 | `domain_profile.yaml`, `experiment_plan.yaml` | REQUIRED forkability overlays |
 
@@ -43,7 +43,7 @@ Private work stays under `projects/working/` (local-only). Promote to `projects/
 
 The public exemplar never applies generated feedback to target code. A fork
 that wants to apply mutations must produce a versioned
-`src/approval.py::ApprovalContract` payload first:
+`src/template_sia/loop/approval.py::ApprovalContract` payload first:
 
 1. run the target in a disposable sandbox;
 2. record a SHA-256 digest of the proposed diff and a rollback snapshot;
@@ -59,5 +59,5 @@ state-changing authority auditable rather than inferred from a local test run.
 
 ## See also
 
-- [`../../../../docs/guides/fork-an-exemplar.md`](https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/docs/guides/fork-an-exemplar.md)
-- [`../../../../docs/guides/new-project-setup.md`](https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/docs/guides/new-project-setup.md)
+- [`../../../../docs/guides/fork-an-exemplar.md`](../../../../docs/guides/fork-an-exemplar.md)
+- [`../../../../docs/guides/new-project-setup.md`](../../../../docs/guides/new-project-setup.md)

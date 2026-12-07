@@ -17,7 +17,7 @@ Agents must read [`agent_instructions.md`](agent_instructions.md) before editing
 | [`agent_instructions.md`](agent_instructions.md) | Seven hard rules + verification checklist |
 | [`architecture.md`](architecture.md) | Layer boundaries and artifact tree |
 | [`testing_philosophy.md`](testing_philosophy.md) | Fixture replay, coverage, no mocks |
-| [`rendering_pipeline.md`](rendering_pipeline.md) | Fixture replay → Stage 03 hydration and render → Stage 04 validation |
+| [`rendering_pipeline.md`](rendering_pipeline.md) | Stage 02 → variables → Stage 05 |
 | [`style_guide.md`](style_guide.md) | Python conventions under `src/` |
 | [`syntax_guide.md`](syntax_guide.md) | Manuscript `{{SIA_*}}` tokens |
 | [`quickstart.md`](quickstart.md) | Minimal command sequence |
@@ -36,20 +36,14 @@ Agents must read [`agent_instructions.md`](agent_instructions.md) before editing
 
 ## Verification commands
 
-Register the standalone checkout with [Set up the runner](quickstart.md#set-up-the-runner).
-From the pinned Template root, follow [Verify and render](quickstart.md#verify-and-render)
-for coverage, task layout validation, fixture replay, and manuscript verification.
-
-Check the registered checkout's tests for mock usage:
-
 ```bash
-grep -r "unittest.mock\|MagicMock\|@patch" "$project/tests/"
+uv run python scripts/pipeline/stage_01_test.py --project templates/template_sia --project-only
+uv run python scripts/runner/execute_pipeline.py --project templates/template_sia --mode core --skip-infra
+grep -r "unittest.mock\|MagicMock\|@patch" projects/templates/template_sia/tests/ || echo "Clean"
 ```
-
-A clean search prints nothing and exits with status 1.
 
 ## See also
 
 - [`../AGENTS.md`](../AGENTS.md)
-- [`manuscript/AGENTS.md`](manuscript/AGENTS.md)
-- [`../../../../infrastructure/sia/SKILL.md`](https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/infrastructure/sia/SKILL.md)
+- [`../manuscript/AGENTS.md`](../manuscript/AGENTS.md)
+- [`../../../../infrastructure/sia/SKILL.md`](../../../../infrastructure/sia/SKILL.md)
