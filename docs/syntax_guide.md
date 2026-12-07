@@ -6,7 +6,7 @@ Hydrated by `scripts/z_generate_manuscript_variables.py` from loop outputs:
 
 | Token | Source |
 | --- | --- |
-| `{{CONFIG_TITLE}}` | `docs/manuscript/config.yaml` → `paper.title` |
+| `{{CONFIG_TITLE}}` | `manuscript/config.yaml` → `paper.title` |
 | `{{SIA_RUN_ID}}` | Identifier of the replayed/executed run |
 | `{{SIA_TASK_NAME}}` | `sia.task_name` from config |
 | `{{SIA_LIVE_MODE}}` | Whether the run was live or fixture-replay |
@@ -34,10 +34,10 @@ tasks/<task_name>/
     reference_target_agent.py
 ```
 
-From the pinned Template runner, use the project path set in the [quick start](quickstart.md#set-up-the-runner).
+Validate with:
 
 ```bash
-uv run python -m infrastructure.sia.cli validate "$project/tasks/mini_classify" --json
+uv run python -m infrastructure.sia.cli validate projects/templates/template_sia/tasks/mini_classify
 ```
 
 ## `results.json` schema
@@ -52,4 +52,4 @@ uv run python -m infrastructure.sia.cli validate "$project/tasks/mini_classify" 
 
 ## Cross-references
 
-Use Pandoc section labels in manuscript (`[@sec:methodology]`) consistent with other exemplars. See [the manuscript preamble](manuscript/preamble.md) for LaTeX packages.
+Use Pandoc section labels in manuscript (`[@sec:methodology]`) consistent with other exemplars. See [`../manuscript/preamble.md`](../manuscript/preamble.md) for LaTeX packages.

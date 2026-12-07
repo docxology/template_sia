@@ -1,19 +1,5 @@
-# Self-Improvement Agent Harness manuscript
+# Manuscript — template_sia
 
-The authored source for the [reproducible render](../quickstart.md#verify-and-render).
-Read the tracked publication snapshot as [PDF](../../output/pdf/template_sia_combined.pdf)
-or [combined HTML](../../output/web/index.html). The [fixture evidence](../reference/evidence.md)
-explains how to inspect the replay metrics. See the
-[manuscript status](../manuscript_status.md) for the authored section inventory.
+Markdown sections, `config.yaml`, and bibliography for the SIA harness exemplar. Tokens `{{SIA_*}}` hydrate from loop outputs via `scripts/z_generate_manuscript_variables.py`.
 
-1. [Abstract](00_abstract.md)
-2. [Introduction](01_introduction.md)
-3. [Methodology](02_methodology.md)
-4. [Results](03_results.md)
-5. [Conclusion](04_conclusion.md)
-6. [References](99_references.md)
-
-The [configuration](config.yaml), [preamble](preamble.md), and
-[bibliography](references.bib) support all six sections. The analysis script
-builds the four registry-backed figures, and Stage 03 hydrates the configured
-run's tokens into `output/manuscript/` before rendering.
+See [`AGENTS.md`](AGENTS.md) for section conventions.
