@@ -40,7 +40,7 @@ validates the SIA block's own fields strictly.
 
 ## Analysis: missing `run_summary.json`
 
-Run `uv run python projects/templates/template_sia/scripts/run_sia_loop.py` before `z_generate_manuscript_variables.py`.
+Run `.venv/bin/python scripts/run_sia_loop.py` from the project root before `z_generate_manuscript_variables.py`.
 
 ## Live mode hangs or fails
 
@@ -50,4 +50,6 @@ Run `uv run python projects/templates/template_sia/scripts/run_sia_loop.py` befo
 
 ## Drift: missing `.gitignore`
 
-Exemplars must ship `projects/templates/template_sia/.gitignore` and appear in root `.gitignore` allowlist negations.
+If a root `.gitignore` allowlist exists in the monorepo, exemplars must ship
+their own `.gitignore` and appear in the root allowlist negations. The standalone
+checkout ships `.gitignore` at its project root.

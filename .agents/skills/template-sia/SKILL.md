@@ -9,8 +9,8 @@ tags: [exemplar, sia, self-improvement, harness]
 
 # template-sia
 
-Project-scoped skill for the in-repo exemplar at
-`projects/templates/template_sia/`. Load this when working inside the project.
+Project-scoped skill for this standalone exemplar. Load it when working inside
+the project root.
 
 ## When to Use
 
@@ -22,9 +22,18 @@ Project-scoped skill for the in-repo exemplar at
 
 ## Quick Reference
 
+From this repository's project root:
+
 ```bash
-# From the repository root
-uv run pytest projects/templates/template_sia/tests --cov=projects/templates/template_sia/src --cov-fail-under=90
+uv run pytest tests/ --cov=src/template_sia --cov-fail-under=90 -m "not requires_ollama"
+uv run python scripts/run_sia_loop.py
+uv run python scripts/z_generate_manuscript_variables.py
+```
+
+Monorepo-only stages require a `docxology/template` checkout:
+
+```bash
+# From the docxology/template root
 uv run python scripts/pipeline/stage_02_analysis.py --project templates/template_sia
 uv run python scripts/pipeline/stage_03_render.py --project templates/template_sia
 uv run python scripts/pipeline/stage_04_validate.py --project templates/template_sia
@@ -40,12 +49,11 @@ uv run python scripts/pipeline/stage_05_copy.py --project templates/template_sia
   computation.
 - **Outputs are disposable.** Never hand-edit `output/` — regenerate from
   source and config.
-- **Run from the repo root.** Commands assume the template monorepo root
-  as working directory unless the child `AGENTS.md` states otherwise.
+- **Run from the project root.** The quick-reference commands assume this
+  repository root as working directory.
 
 ## Cross-refs
 
 - Project contract: [`AGENTS.md`](../../../AGENTS.md)
 - README: [`README.md`](../../../README.md)
 - TODO: [`TODO.md`](../../../TODO.md)
-- Exemplar roster: [`projects/AGENTS.md`](../../../../../AGENTS.md)

@@ -5,14 +5,12 @@ and evidence for the manuscript's claims. Use the saved run summary and
 per-generation results to inspect the recorded scores for the
 [synthetic threshold task](mini_classify.md).
 
-From the Template runner after following the
-[fixture replay quickstart](../quickstart.md#verify-and-render), read the
-shipped run's JSON reports. The quickstart sets `project` to the disposable
-checkout. Use the run directory selected by the
+From the project root (standalone checkout or monorepo project directory), read
+the shipped run's JSON reports. Use the run directory selected by the
 [project configuration](../manuscript/config.yaml).
 
 ```bash
-uv run --offline --no-sync --python 3.14 python - "$project/output/runs/run_1" <<'PY'
+.venv/bin/python - "output/runs/run_1" <<'PY'
 import json
 import sys
 from pathlib import Path

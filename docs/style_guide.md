@@ -10,7 +10,7 @@
 
 4. **Explicit paths.** Resolve `project_root` from `Path(__file__).resolve().parent.parent` in scripts; pass `Path` objects into `src/` APIs.
 
-5. **Determinism.** Fixed fixture metrics for gens 1–3; document any new fixture generation steps in `tests/` and commit artifacts under `src/fixtures/`.
+5. **Determinism.** Fixed fixture metrics for gens 1–3; document any new fixture generation steps in `tests/` and commit artifacts under `src/template_sia/fixtures/`.
 
 6. **Show-not-tell docstrings.** One-line module docstrings; explain non-obvious contracts (public/private split, live vs replay) only where the code is not self-explanatory.
 

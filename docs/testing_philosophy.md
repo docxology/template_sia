@@ -5,7 +5,7 @@
 - **Real artifacts:** Tests read and write JSON, CSV, and markdown under `tmp_path` or the exemplar tree — no mocked filesystem or LLM responses.
 - **Fixture replay default:** `run_sia_loop_project(..., live=False)` is the primary integration path; it must stay deterministic and fast.
 - **Actual model execution is opt-in:** `@pytest.mark.requires_ollama` reference feedback tests require the local provider. Numeric proposal acceptance uses the explicitly selected model and Docker image. Controlled loopback HTTP fixtures exercise actual transport without claiming an Ollama model ran.
-- **Coverage:** `src/` ≥ 90%. Measured counts live in [`docs/_generated/COUNTS.md`](../../../../docs/_generated/COUNTS.md).
+- **Coverage:** `src/template_sia/` ≥ 90%. The monorepo tracks measured counts in its `docs/_generated/COUNTS.md`.
 
 ## Fixture / live-mode separation (the public-exemplar boundary)
 
@@ -48,17 +48,18 @@ pinned image explicitly before its SIA test cells.
 | `ledger/test_artifact_manifest.py` | Artifact manifest writer |
 | `test_figures.py` | Registry-backed figures |
 | `test_gate_negative_controls.py` | Negative controls for SIA artifact validation (verifier-like gates must actually fail on bad input) |
-| `test_manuscript_variables.py` | Manuscript variable hydration |
+| `test_evaluate.py` | Task evaluator exact-membership and label controls |
+| `manuscript/test_manuscript_variables.py` | Manuscript variable hydration |
 | `test_scripts.py` | Subprocess tests for project analysis scripts |
 
 ## Commands
 
 ```bash
-# Default CI-equivalent (from repo root)
-uv run python scripts/pipeline/stage_01_test.py --project templates/template_sia --project-only
+# Default CI-equivalent (from this standalone project root)
+uv run pytest tests/ --cov=src/template_sia --cov-fail-under=90 -m "not requires_ollama"
 
-# From project directory
-uv run --extra dev pytest tests -m "not requires_ollama" --cov=src --cov-fail-under=90
+# Monorepo-only selected test lane (from the docxology/template checkout root)
+uv run python scripts/pipeline/stage_01_test.py --project templates/template_sia --project-only
 ```
 
-Infrastructure harness tests: `uv run pytest tests/infra_tests/sia/ -q`
+Infrastructure harness tests (monorepo checkout): `uv run pytest tests/infra_tests/sia/ -q`.

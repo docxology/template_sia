@@ -22,6 +22,8 @@ Behavior tests are co-located with their subject module's subpackage:
 | File | Role |
 | --- | --- |
 | `test_architecture_contract.py` | Thin-orchestrator boundary: `src` never imports scripts; CLI imports the `template_sia.loop.loop` adapter |
+| `test_docs_paths.py` | Relative Markdown links in standalone documentation resolve |
+| `test_evaluate.py` | Evaluator exact-membership, duplicate-id, and label controls |
 | `test_figures.py` | Deterministic PNGs, figure specs ↔ manuscript caption sync, registry ↔ manuscript references |
 | `test_fixture_live_separation.py` | Replay (fixtures) vs live (no fixtures) config resolution; fail-closed on missing fixtures |
 | `test_gate_negative_controls.py` | Negative controls: hollow/wrong-typed results JSON, missing task dirs/files, missing manifest paths |

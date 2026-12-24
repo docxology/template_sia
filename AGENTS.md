@@ -14,7 +14,7 @@ Decision memory and verifier hardening follow [`docs/rules/memory_and_decision_r
 | Path | Role |
 | --- | --- |
 |  `src/template_sia/loop/loop.py` | Layer-2 adapter: builds `RunConfig`, selects fixtures, invokes `infrastructure.sia.run_sia_loop`, and writes project artifacts |
-|  `src/template_sia/loop/loop_config.py` | Reads `project_config.sia` from `manuscript/config.yaml` |
+|  `src/template_sia/loop/loop_config.py` | Reads `project_config.sia` from `docs/manuscript/config.yaml` (standalone) or `manuscript/config.yaml` (monorepo) |
 |  `src/template_sia/manuscript/reports.py` | Loop markdown report + `{{SIA_*}}` manuscript variables |
 |  `src/template_sia/fixtures/recorded_generations/` | Fixture replay for gens 1–3 (default CI) |
 | `tasks/mini_classify/` | Public/private task split (`data/public/` + `data/private/`) with the scorer at `tasks/mini_classify/data/public/evaluate.py` |
@@ -65,15 +65,20 @@ The harness exposes two validation surfaces:
 ## Testing
 
 ```bash
-uv run pytest projects/templates/template_sia/tests/ -m "not requires_ollama" -v
+uv run pytest tests/ -m "not requires_ollama" -v
+```
+
+From the `docxology/template` monorepo checkout, the equivalent selection is:
+
+```bash
 uv run python scripts/pipeline/stage_01_test.py --project templates/template_sia --project-only
 ```
 
 ## See also
 
 - [`README.md`](README.md)
-- [`manuscript/AGENTS.md`](manuscript/AGENTS.md)
-- [`../../../infrastructure/sia/AGENTS.md`](https://github.com/docxology/template/blob/main/infrastructure/sia/AGENTS.md)
+- [`docs/manuscript/AGENTS.md`](docs/manuscript/AGENTS.md)
+- [`infrastructure/sia/AGENTS.md`](https://github.com/docxology/template/blob/main/infrastructure/sia/AGENTS.md)
 
 #
 ## Agent skill

@@ -94,10 +94,16 @@ infrastructure, pipeline stages, or cross-template validation.
 
 For an independent fixture demonstration, use the genuine SDK-wheel
 [standalone environment](STANDALONE.md#standalone-environment) and
-[project-root quickstart](docs/quickstart.md). The following commands instead
-run from the canonical monorepo root after preparing Root and this project's
-own environment through the
-[shared run surface](https://github.com/docxology/template/blob/main/projects/README.md#run-surface).
+[project-root quickstart](docs/quickstart.md). From the standalone project root:
+
+```bash
+.venv/bin/python scripts/run_sia_loop.py
+.venv/bin/python scripts/z_generate_manuscript_variables.py
+```
+
+The following commands instead run from the canonical `docxology/template`
+monorepo root after preparing Root and this project's own environment through the
+[shared run surface](https://github.com/docxology/template/blob/main/projects/README.md#run-surface):
 
 ```bash
 uv run --no-sync --offline --project projects/templates/template_sia \
@@ -112,10 +118,17 @@ The reusable Layer-2 adapter is `src/template_sia/loop/loop.py`; `scripts/run_si
 thin CLI that parses flags, calls that adapter, and prints artifact paths.
 
 The fixture CLI prints report/summary paths and the generation count; the local
-report is `projects/templates/template_sia/output/reports/sia_loop_report.md`.
-These expected paths are not a passing execution or model-performance claim.
+report is `output/reports/sia_loop_report.md` (`projects/templates/template_sia/output/reports/sia_loop_report.md`
+from the monorepo root). These expected paths are not a passing execution or
+model-performance claim.
 
-The selected Stage 01 test lane is a separate Root operation:
+Run the focused test gate from the standalone project root:
+
+```bash
+uv run pytest tests/ --cov=src/template_sia --cov-fail-under=90 -m "not requires_ollama"
+```
+
+From the monorepo root, the selected Stage 01 test lane is a separate operation:
 
 ```bash
 uv run --no-sync --offline python scripts/pipeline/stage_01_test.py \
@@ -129,7 +142,16 @@ invented for the fixture-only demonstration.
 ## Bounded live numeric proposals
 
 Select an already available local Ollama model and an immutable local Docker
-Python image ID, then use a fresh output directory:
+Python image ID, then use a fresh output directory. From the standalone project root:
+
+```bash
+.venv/bin/python scripts/run_sia_loop.py \
+  --live-proposals --model <local-model-name> \
+  --container-image sha256:<existing-local-image-id> \
+  --proposal-output-dir output/live_proposals_example
+```
+
+From the monorepo root, prefix the same flags with:
 
 ```bash
 uv run --no-sync --offline --project projects/templates/template_sia \
@@ -166,14 +188,15 @@ separate run against the selected local model.
 
 - [`AGENTS.md`](AGENTS.md) — module map and contracts
 - [`docs/quickstart.md`](docs/quickstart.md) — fork and extend
-- [`../../../infrastructure/sia/README.md`](https://github.com/docxology/template/blob/main/infrastructure/sia/README.md) — Layer 1 API
+- [`infrastructure/sia/README.md`](https://github.com/docxology/template/blob/main/infrastructure/sia/README.md) — Layer 1 API
 
 ## Template integrity
 
 - Forward backlog: [`TODO.md`](TODO.md).
-- Copy-and-customize config: [`manuscript/config.yaml.example`](manuscript/config.yaml.example).
-- Project validation: `uv run --no-sync --offline --project projects/templates/template_sia python -m pytest projects/templates/template_sia/tests/ --cov=projects/templates/template_sia/src --cov-fail-under=90`.
-- Repo drift validation: `uv run python scripts/audit/check_template_drift.py --strict`.
+- Copy-and-customize config: [`docs/manuscript/config.yaml.example`](docs/manuscript/config.yaml.example).
+- Project validation: `uv run pytest tests/ --cov=src/template_sia --cov-fail-under=90 -m "not requires_ollama"`.
+- CI workflow: [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
+- Monorepo-only drift validation: `uv run python scripts/audit/check_template_drift.py --strict` (requires a `docxology/template` checkout).
 
 <!-- foam-orphan-nav:start (hand-maintained: links sub-docs so they are reachable; no generator refreshes or validates this block) -->
 
@@ -211,11 +234,12 @@ Navigation links to in-tree documents (keeps them discoverable):
 
 ## Optional hardening
 
-Default CI builds this template's wheel and runs focused behavioral tests. The
-complete project suite also contains real Docker execution, cleanup, approval
-and rollback controls, which require an explicitly prepared local daemon and image.
-Actual Ollama proposal acceptance is a separate opt-in lane; fixture replay and
-controlled HTTP responses do not establish model performance. See
-[functional CI and hardening](../../../docs/development/ci.md) and
-[live numeric proposals](docs/live-numeric-proposals.md) for the commands and
-evidence each lane establishes.
+Default CI (`.github/workflows/ci.yml`) builds this template's wheel and runs
+focused behavioral tests. The complete project suite also contains real Docker
+execution, cleanup, approval and rollback controls, which require an explicitly
+prepared local daemon and image. Actual Ollama proposal acceptance is a separate
+opt-in lane; fixture replay and controlled HTTP responses do not establish model
+performance. See
+[monorepo functional CI and hardening](https://github.com/docxology/template/blob/main/docs/development/ci.md)
+and [live numeric proposals](docs/live-numeric-proposals.md) for the commands
+and evidence each lane establishes.

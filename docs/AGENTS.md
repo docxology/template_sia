@@ -36,14 +36,22 @@ Agents must read [`agent_instructions.md`](agent_instructions.md) before editing
 
 ## Verification commands
 
+From the standalone project root:
+
+```bash
+uv run pytest tests/ --cov=src/template_sia --cov-fail-under=90 -m "not requires_ollama"
+grep -r "unittest.mock\|MagicMock\|@patch" tests/ || echo "Clean"
+```
+
+From a `docxology/template` monorepo checkout:
+
 ```bash
 uv run python scripts/pipeline/stage_01_test.py --project templates/template_sia --project-only
 uv run python scripts/runner/execute_pipeline.py --project templates/template_sia --mode core --skip-infra
-grep -r "unittest.mock\|MagicMock\|@patch" projects/templates/template_sia/tests/ || echo "Clean"
 ```
 
 ## See also
 
 - [`../AGENTS.md`](../AGENTS.md)
-- [`../manuscript/AGENTS.md`](../manuscript/AGENTS.md)
-- [`../../../../infrastructure/sia/SKILL.md`](../../../../infrastructure/sia/SKILL.md)
+- [`manuscript/AGENTS.md`](manuscript/AGENTS.md)
+- [`infrastructure/sia/SKILL.md`](https://github.com/docxology/template/blob/main/infrastructure/sia/SKILL.md)

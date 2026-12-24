@@ -14,12 +14,12 @@ flowchart LR
 | --- | --- | --- |
 | 1. Loop | `scripts/run_sia_loop.py` | `output/runs/run_1/gen_*/`, `output/reports/sia_loop_report.md` |
 | 2. Variables | `scripts/z_generate_manuscript_variables.py` | `output/data/manuscript_variables.json`, `output/manuscript/*.md` |
-| 3. Render | root `scripts/pipeline/stage_03_render.py` | `output/pdf/template_sia_combined.pdf` |
-| 4. Copy | root `scripts/pipeline/stage_05_copy.py` | `output/templates/template_sia/` |
+| 3. Render (monorepo-only) | `scripts/pipeline/stage_03_render.py` in a `docxology/template` checkout | `output/pdf/template_sia_combined.pdf` |
+| 4. Copy (monorepo-only) | `scripts/pipeline/stage_05_copy.py` in a `docxology/template` checkout | `output/templates/template_sia/` |
 
 ## Config controls
 
-`manuscript/config.yaml`:
+`docs/manuscript/config.yaml`:
 
 | Block | Keys | Effect |
 | --- | --- | --- |
@@ -28,6 +28,8 @@ flowchart LR
 | `publication:` | `doi`, `year` | Publishing metadata |
 
 ## Full pipeline
+
+Monorepo-only (run from the `docxology/template` root):
 
 ```bash
 uv run python scripts/runner/execute_pipeline.py --project templates/template_sia --mode core --skip-infra

@@ -45,7 +45,7 @@ flowchart LR
 ## Audience entry points
 
 - **First-time agent** → [`agent_instructions.md`](agent_instructions.md), then [`architecture.md`](architecture.md)
-- **New task under `tasks/`** → [`syntax_guide.md`](syntax_guide.md) + [`../../../../infrastructure/sia/AGENTS.md`](../../../../infrastructure/sia/AGENTS.md)
+- **New task under `tasks/`** → [`syntax_guide.md`](syntax_guide.md) + [`infrastructure/sia/AGENTS.md`](https://github.com/docxology/template/blob/main/infrastructure/sia/AGENTS.md)
 - **Pipeline / PDF** → [`quickstart.md`](quickstart.md) + [`rendering_pipeline.md`](rendering_pipeline.md)
 - **Fork for your benchmark** → [`forking_guide.md`](forking_guide.md)
 
@@ -53,5 +53,5 @@ flowchart LR
 
 - [`../README.md`](../README.md) — project overview
 - [`../AGENTS.md`](../AGENTS.md) — module map
-- [`../../../../infrastructure/sia/README.md`](../../../../infrastructure/sia/README.md) — Layer 1 API
-- [`../../../../docs/guides/fork-an-exemplar.md`](../../../../docs/guides/fork-an-exemplar.md) — pick the right exemplar
+- [`infrastructure/sia/README.md`](https://github.com/docxology/template/blob/main/infrastructure/sia/README.md) — Layer 1 API
+- [`docs/guides/fork-an-exemplar.md`](https://github.com/docxology/template/blob/main/docs/guides/fork-an-exemplar.md) — pick the right exemplar

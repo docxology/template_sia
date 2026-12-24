@@ -5,19 +5,27 @@
 
 ## TL;DR
 
+Standalone checkout — fork in place and edit:
+
+```bash
+# Edit docs/manuscript/config.yaml (title, project_config.sia.task_name)
+# Replace tasks/mini_classify/ with your task tree
+# Record fixtures under src/template_sia/fixtures/recorded_generations/ for CI replay
+uv run pytest tests/ --cov=src/template_sia --cov-fail-under=90
+```
+
+Monorepo checkout (`docxology/template` root):
+
 ```bash
 NEW=my_sia_task
 uv run python scripts/audit/copy_exemplar.py \
   --source templates/template_sia \
   --dest "projects/working/$NEW" \
   --new-name "$NEW"
-# Edit manuscript/config.yaml (title, project_config.sia.task_name)
-# Replace tasks/mini_classify/ with your task tree
-# Record fixtures under src/fixtures/recorded_generations/ for CI replay
-uv run pytest "projects/working/$NEW/tests/" --cov="projects/working/$NEW/src" --cov-fail-under=90
+uv run pytest "projects/working/$NEW/tests/" --cov="projects/working/$NEW/src/template_sia" --cov-fail-under=90
 ```
 
-Private work stays under `projects/working/` (local-only). Promote to `projects/active/` in your private repo when ready to render — see [`docs/maintenance/private-projects-repo.md`](../../../../docs/maintenance/private-projects-repo.md).
+Private work stays under `projects/working/` (local-only) in the monorepo. Promote to `projects/active/` in your private repo when ready to render — see [`docs/maintenance/private-projects-repo.md`](https://github.com/docxology/template/blob/main/docs/maintenance/private-projects-repo.md).
 
 ## REQUIRED vs AESTHETIC
 
@@ -25,10 +33,10 @@ Private work stays under `projects/working/` (local-only). Promote to `projects/
 | --- | --- |
 | `src/template_sia/loop/loop.py`, `src/template_sia/manuscript/reports.py`, `src/template_sia/loop/loop_config.py` | REQUIRED |
 | `tasks/<name>/` with public/private split | REQUIRED |
-| `src/fixtures/recorded_generations/` | REQUIRED for default CI replay |
+| `src/template_sia/fixtures/recorded_generations/` | REQUIRED for default CI replay |
 | `scripts/run_sia_loop.py`, `scripts/z_generate_manuscript_variables.py` | REQUIRED |
 | `tests/` | REQUIRED (90% gate) |
-| `manuscript/config.yaml`, `manuscript/*.md`, `references.bib` | REQUIRED |
+| `docs/manuscript/config.yaml`, `docs/manuscript/*.md`, `docs/manuscript/references.bib` | REQUIRED |
 | `docs/*.md` | AESTHETIC (load-bearing for agents) |
 | `domain_profile.yaml`, `experiment_plan.yaml` | REQUIRED forkability overlays |
 
@@ -59,5 +67,5 @@ state-changing authority auditable rather than inferred from a local test run.
 
 ## See also
 
-- [`../../../../docs/guides/fork-an-exemplar.md`](../../../../docs/guides/fork-an-exemplar.md)
-- [`../../../../docs/guides/new-project-setup.md`](../../../../docs/guides/new-project-setup.md)
+- [`docs/guides/fork-an-exemplar.md`](https://github.com/docxology/template/blob/main/docs/guides/fork-an-exemplar.md)
+- [`docs/guides/new-project-setup.md`](https://github.com/docxology/template/blob/main/docs/guides/new-project-setup.md)

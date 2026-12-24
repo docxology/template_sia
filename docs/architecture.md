@@ -30,14 +30,14 @@ flowchart TB
   LR --> ER
   LR --> CL
   LOOP --> TASK
-  LR -->|live=False| FIX[src/fixtures/]
+  LR -->|live=False| FIX[src/template_sia/fixtures/]
   LR -->|live=True| LLM[infrastructure/llm]
 ```
 
 | Layer | Location | Owns |
 | --- | --- | --- |
-| Layer 1 | `infrastructure/sia/` | Task validation, evaluation subprocess, context ledger, generation state machine |
-| Layer 2 | `projects/templates/template_sia/src/` | Project config, fixture paths, `RunConfig` adapter, project artifact orchestration, manuscript variables, task-specific reference agent |
+| Layer 1 | installed `research-project-template` SDK (`infrastructure/sia/`) | Task validation, evaluation subprocess, context ledger, generation state machine |
+| Layer 2 | `src/template_sia/` | Project config, fixture paths, `RunConfig` adapter, project artifact orchestration, manuscript variables, task-specific reference agent |
 | CLI | `scripts/` | Parse `--project-root` / `--live-sia`, call `template_sia.loop.loop.run_sia_loop_project()`, and print output paths |
 
 The separate `--live-proposals` entry calls `loop/live_proposals.py`: a local
@@ -61,7 +61,7 @@ output/runs/run_{id}/
     results.json
 ```
 
-Fixture replay copies recorded artifacts from `src/fixtures/recorded_generations/gen_{n}/` when `live=False`.
+Fixture replay copies recorded artifacts from `src/template_sia/fixtures/recorded_generations/gen_{n}/` when `live=False`.
 
 ## Comparison with template_autoresearch_project
 

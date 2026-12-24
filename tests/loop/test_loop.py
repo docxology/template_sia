@@ -41,10 +41,20 @@ def test_settings_reject_unnamespaced_project_block(tmp_path: Path) -> None:
 def test_settings_reject_string_true_false_coercion(tmp_path: Path, copy_project_sandbox: Copy):
     project = tmp_path / "project"
     copy_project_sandbox(project)
-    config = project / "manuscript" / "config.yaml"
+    config = project / "docs" / "manuscript" / "config.yaml"
     config.write_text(config.read_text(encoding="utf-8").replace("live: false", 'live: "false"'), encoding="utf-8")
 
     assert load_sia_settings(project).live is False
+
+
+def test_standalone_docs_config_is_loaded(tmp_path: Path, copy_project_sandbox: Copy):
+    """The standalone checkout keeps its config at docs/manuscript/config.yaml."""
+    project = tmp_path / "project"
+    copy_project_sandbox(project)
+    config = project / "docs" / "manuscript" / "config.yaml"
+    config.write_text(config.read_text(encoding="utf-8").replace("run_id: 1", "run_id: 7"), encoding="utf-8")
+
+    assert load_sia_settings(project).run_id == 7
 
 
 def test_fixtures_dir_exists():
