@@ -8,34 +8,54 @@ import csv
 import json
 from pathlib import Path
 
+VALID_LABELS = frozenset({"positive", "negative"})
+
+
+def _load_rows(path: Path, *, kind: str) -> dict[str, str]:
+    """Load unique id/label rows and reject malformed inputs."""
+    rows: dict[str, str] = {}
+    with path.open(newline="", encoding="utf-8") as handle:
+        reader = csv.DictReader(handle)
+        if reader.fieldnames is None or not {"id", "label"}.issubset(reader.fieldnames):
+            raise ValueError(f"{kind} CSV must contain id and label columns")
+        for row in reader:
+            row_id = (row.get("id") or "").strip()
+            label = (row.get("label") or "").strip()
+            if not row_id:
+                raise ValueError(f"{kind} CSV contains an empty id")
+            if row_id in rows:
+                raise ValueError(f"{kind} CSV contains duplicate id {row_id!r}")
+            if label not in VALID_LABELS:
+                raise ValueError(f"{kind} CSV contains unsupported label {label!r} for id {row_id!r}")
+            rows[row_id] = label
+    return rows
+
 
 def load_labels(path: Path) -> dict[str, str]:
     """Load labels from a file."""
-    labels: dict[str, str] = {}
-    with path.open(newline="", encoding="utf-8") as handle:
-        reader = csv.DictReader(handle)
-        for row in reader:
-            labels[row["id"]] = row["label"]
-    return labels
+    return _load_rows(path, kind="labels")
 
 
 def load_predictions(path: Path) -> dict[str, str]:
     """Load predictions from a file."""
-    predictions: dict[str, str] = {}
-    with path.open(newline="", encoding="utf-8") as handle:
-        reader = csv.DictReader(handle)
-        for row in reader:
-            predictions[row["id"]] = row["label"]
-    return predictions
+    return _load_rows(path, kind="predictions")
 
 
 def accuracy(truth: dict[str, str], predicted: dict[str, str]) -> tuple[float, int]:
-    """Process accuracy."""
-    common = sorted(set(truth) & set(predicted))
-    if not common:
-        return 0.0, 0
-    correct = sum(1 for key in common if truth[key] == predicted[key])
-    return correct / len(common), len(common)
+    """Score the full truth set; mismatched id sets fail closed."""
+    if not truth:
+        raise ValueError("truth labels are empty")
+    missing = sorted(set(truth) - set(predicted))
+    unexpected = sorted(set(predicted) - set(truth))
+    if missing or unexpected:
+        details = []
+        if missing:
+            details.append(f"missing predictions for {', '.join(missing)}")
+        if unexpected:
+            details.append(f"unexpected prediction ids {', '.join(unexpected)}")
+        raise ValueError("; ".join(details))
+    correct = sum(1 for key, label in truth.items() if predicted[key] == label)
+    return correct / len(truth), len(truth)
 
 
 def main() -> int:
@@ -45,12 +65,15 @@ def main() -> int:
     args = parser.parse_args()
     gen_dir = args.gen_dir.resolve()
     task_root = Path(__file__).resolve().parents[2]
-    truth = load_labels(task_root / "data" / "private" / "labels.csv")
     predictions_path = gen_dir / "working" / "predictions.csv"
     if not predictions_path.is_file():
         raise SystemExit(f"Missing predictions: {predictions_path}")
-    predicted = load_predictions(predictions_path)
-    value, n_samples = accuracy(truth, predicted)
+    try:
+        truth = load_labels(task_root / "data" / "private" / "labels.csv")
+        predicted = load_predictions(predictions_path)
+        value, n_samples = accuracy(truth, predicted)
+    except ValueError as exc:
+        raise SystemExit(f"Invalid predictions: {exc}") from exc
     payload = {
         "metric_name": "accuracy",
         "metric_value": value,

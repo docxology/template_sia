@@ -35,4 +35,4 @@ or wrong-typed objects (see `tests/test_gate_negative_controls.py`).
 `reference/reference_target_agent.py` is the canonical generation-1 scaffold.
 Live mode copies and executes it to seed the loop; fixture replay requires the
 file to exist (task-layout contract) but never executes it — replay is driven
-entirely by `src/fixtures/recorded_generations/`.
+entirely by `src/template_sia/fixtures/recorded_generations/`.

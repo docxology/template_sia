@@ -4,16 +4,17 @@ Thin orchestrators for the SIA harness exemplar. All computation lives in
 `src/` (project adapter) and `infrastructure/` (Layer 1 harness); scripts only
 bootstrap import paths, parse flags, and delegate.
 
-From the pinned Template root, use the `project` path set in the
-[standalone quickstart](../quickstart.md#set-up-the-runner). Its disposable
-worktree receives all generated outputs.
+From the prepared project root (standalone or monorepo project directory), both
+scripts resolve their own project root. Inside a `docxology/template` monorepo
+checkout, prefix commands with `uv run --no-sync --offline --project "$project"`
+or `cd` into the project first.
 
 ## Inventory
 
 | Script | Purpose | Delegates to | Run command |
 | --- | --- | --- | --- |
-| `run_sia_loop.py` | Run the SIA loop and write all run artifacts | `src/loop.py::run_sia_loop_project()` | `uv run --offline --no-sync python "$project/scripts/run_sia_loop.py" [--project-root DIR]` |
-| `z_generate_manuscript_variables.py` | Persist manuscript variables and hydrate `{{SIA_*}}` tokens | `src/reports.py::write_manuscript_variables()` + `compute_variables()`; `infrastructure.rendering.manuscript_injection.write_resolved_manuscript_tree()` | `uv run --offline --no-sync python "$project/scripts/z_generate_manuscript_variables.py"` |
+| `run_sia_loop.py` | Run the SIA loop and write all run artifacts | `src/template_sia/loop/loop.py::run_sia_loop_project()` | `.venv/bin/python scripts/run_sia_loop.py [--project-root DIR]` |
+| `z_generate_manuscript_variables.py` | Persist manuscript variables and hydrate `{{SIA_*}}` tokens | `src/template_sia/manuscript/reports.py::write_manuscript_variables()` + `compute_variables()`; `infrastructure.rendering.manuscript_injection.write_resolved_manuscript_tree()` | `.venv/bin/python scripts/z_generate_manuscript_variables.py` |
 
 ## `run_sia_loop.py`
 
@@ -22,7 +23,7 @@ project `docs/manuscript/config.yaml` (defaults apply when absent), replays reco
 by default, then writes derived artifacts.
 
 ```bash
-uv run --offline --no-sync python "$project/scripts/run_sia_loop.py"
+.venv/bin/python scripts/run_sia_loop.py
 ```
 
 The optional `--project-root DIR` flag defaults to the registered checkout
@@ -30,9 +31,9 @@ that contains this script.
 
 Module logic:
 
-- `src/loop.py` — project adapter: settings, `RunConfig` assembly, harness invocation, artifact orchestration
-- `src/loop_config.py` — typed `SiaLoopSettings` from the `project_config.sia` block
-- `infrastructure/sia/` — Layer 1 generation state machine
+- `src/template_sia/loop/loop.py` — project adapter: settings, `RunConfig` assembly, harness invocation, artifact orchestration
+- `src/template_sia/loop/loop_config.py` — typed `SiaLoopSettings` from the `project_config.sia` block
+- `infrastructure/sia/` — Layer 1 generation state machine (installed SDK)
 
 Outputs:
 
@@ -48,13 +49,13 @@ Post-analysis token hydration. Fails fast if `output/runs/run_<run_id>/run_summa
 is missing — run `run_sia_loop.py` first.
 
 ```bash
-uv run --offline --no-sync python "$project/scripts/z_generate_manuscript_variables.py"
+.venv/bin/python scripts/z_generate_manuscript_variables.py
 ```
 
 Module logic:
 
-- `src/reports.py` — `write_manuscript_variables()` / `compute_variables()` entrypoints
-- `src/manuscript_variables.py` — core + metrics token computation
+- `src/template_sia/manuscript/reports.py` — `write_manuscript_variables()` / `compute_variables()` entrypoints
+- `src/template_sia/manuscript/manuscript_variables.py` — core + metrics token computation
 - `infrastructure/rendering/manuscript_injection.py` — `{{TOKEN}}` substitution and resolved-tree writer
 
 Outputs:

@@ -42,6 +42,17 @@ class SiaLoopSettings:
         return f"tasks/{self.task_name}"
 
 
+def _config_path(project_root: Path) -> Path:
+    """Resolve the manuscript config for both monorepo and standalone layouts."""
+    for candidate in (
+        project_root / "manuscript" / "config.yaml",
+        project_root / "docs" / "manuscript" / "config.yaml",
+    ):
+        if candidate.is_file():
+            return candidate
+    return project_root / "manuscript" / "config.yaml"
+
+
 def _load_yaml_mapping(path: Path) -> dict[str, Any]:
     if not path.is_file():
         return {}
@@ -51,7 +62,7 @@ def _load_yaml_mapping(path: Path) -> dict[str, Any]:
 
 def load_sia_settings(project_root: Path) -> SiaLoopSettings:
     """Read the canonical namespaced SIA block."""
-    config_path = project_root / "manuscript" / "config.yaml"
+    config_path = _config_path(project_root)
     raw = _load_yaml_mapping(config_path)
     project_raw = raw.get("project_config")
     project_block = project_raw if isinstance(project_raw, dict) else {}
@@ -92,7 +103,7 @@ def _parse_approval_mode(value: Any) -> ApprovalMode:
 
 def load_paper_title(project_root: Path) -> str:
     """Return paper title from config."""
-    config_path = project_root / "manuscript" / "config.yaml"
+    config_path = _config_path(project_root)
     raw = _load_yaml_mapping(config_path)
     paper = raw.get("paper") or {}
     return str(paper.get("title", "template_sia"))

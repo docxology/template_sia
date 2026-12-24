@@ -34,10 +34,10 @@ tasks/<task_name>/
     reference_target_agent.py
 ```
 
-Validate with:
+Validate from the project root with:
 
 ```bash
-uv run python -m infrastructure.sia.cli validate projects/templates/template_sia/tasks/mini_classify
+uv run python -m infrastructure.sia.cli validate tasks/mini_classify
 ```
 
 ## `results.json` schema
@@ -52,4 +52,4 @@ uv run python -m infrastructure.sia.cli validate projects/templates/template_sia
 
 ## Cross-references
 
-Use Pandoc section labels in manuscript (`[@sec:methodology]`) consistent with other exemplars. See [`../manuscript/preamble.md`](../manuscript/preamble.md) for LaTeX packages.
+Use Pandoc section labels in manuscript (`[@sec:methodology]`) consistent with other exemplars. See [`manuscript/preamble.md`](manuscript/preamble.md) for LaTeX packages.

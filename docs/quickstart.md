@@ -56,7 +56,7 @@ held-out boundary, and receipt files are described in
 `--live-sia` executes unchanged reference subprocess diagnostics. Its optional
 feedback note supplies no mutation or sandbox acceptance.
 
-Default pipeline and CI use fixture replay (`live: false` in `manuscript/config.yaml`).
+Default pipeline and CI use fixture replay (`live: false` in `docs/manuscript/config.yaml`).
 
 ## Deliverables
 
