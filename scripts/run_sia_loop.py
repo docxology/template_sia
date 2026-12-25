@@ -9,11 +9,17 @@ import sys
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-REPO_ROOT = PROJECT_ROOT.parents[2]
-for path in (PROJECT_ROOT, PROJECT_ROOT / "src", REPO_ROOT):
+MONOREPO_ROOT = PROJECT_ROOT.parents[2]
+for path in (PROJECT_ROOT, PROJECT_ROOT / "src"):
     text = str(path)
     if text not in sys.path:
         sys.path.insert(0, text)
+# WHY: only the monorepo checkout provides Layer-1 source next to the project;
+# appending keeps an unrelated ancestor from shadowing the installed SDK or stdlib.
+if (MONOREPO_ROOT / "infrastructure").is_dir():
+    text = str(MONOREPO_ROOT)
+    if text not in sys.path:
+        sys.path.append(text)
 
 from infrastructure.core.logging.utils import get_logger
 

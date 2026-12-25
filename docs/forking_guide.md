@@ -11,7 +11,7 @@ Standalone checkout — fork in place and edit:
 # Edit docs/manuscript/config.yaml (title, project_config.sia.task_name)
 # Replace tasks/mini_classify/ with your task tree
 # Record fixtures under src/template_sia/fixtures/recorded_generations/ for CI replay
-uv run pytest tests/ --cov=src/template_sia --cov-fail-under=90
+.venv/bin/python -m pytest tests/ --cov=src/template_sia --cov-fail-under=90
 ```
 
 Monorepo checkout (`docxology/template` root):

@@ -39,7 +39,7 @@ Agents must read [`agent_instructions.md`](agent_instructions.md) before editing
 From the standalone project root:
 
 ```bash
-uv run pytest tests/ --cov=src/template_sia --cov-fail-under=90 -m "not requires_ollama"
+.venv/bin/python -m pytest tests/ --cov=src/template_sia --cov-fail-under=90 -m "not requires_ollama"
 grep -r "unittest.mock\|MagicMock\|@patch" tests/ || echo "Clean"
 ```
 

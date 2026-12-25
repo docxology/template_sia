@@ -7,22 +7,32 @@ import sys
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-REPO_ROOT = PROJECT_ROOT.parents[2]
-for path in (PROJECT_ROOT, PROJECT_ROOT / "src", REPO_ROOT):
+MONOREPO_ROOT = PROJECT_ROOT.parents[2]
+for path in (PROJECT_ROOT, PROJECT_ROOT / "src"):
     text = str(path)
     if text not in sys.path:
         sys.path.insert(0, text)
+# WHY: only the monorepo checkout provides Layer-1 source next to the project;
+# appending keeps an unrelated ancestor from shadowing the installed SDK or stdlib.
+if (MONOREPO_ROOT / "infrastructure").is_dir():
+    text = str(MONOREPO_ROOT)
+    if text not in sys.path:
+        sys.path.append(text)
 
 from infrastructure.rendering.manuscript_injection import write_resolved_manuscript_tree
 
+from template_sia.loop.loop_config import load_sia_settings
 from template_sia.manuscript.reports import compute_variables, write_manuscript_variables
 
 
 def main() -> int:
     """CLI entry point."""
-    summary = PROJECT_ROOT / "output" / "runs" / "run_1" / "run_summary.json"
+    settings = load_sia_settings(PROJECT_ROOT)
+    summary = PROJECT_ROOT / "output" / "runs" / f"run_{settings.run_id}" / "run_summary.json"
     if not summary.is_file():
-        raise FileNotFoundError(f"Missing {summary.relative_to(PROJECT_ROOT)} — run scripts/run_sia_loop.py first.")
+        raise FileNotFoundError(
+            f"Missing {summary.relative_to(PROJECT_ROOT)} — run scripts/run_sia_loop.py first."
+        )
     variables_path = write_manuscript_variables(PROJECT_ROOT)
     variables = compute_variables(PROJECT_ROOT)
     write_resolved_manuscript_tree(PROJECT_ROOT, variables)

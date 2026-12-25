@@ -107,7 +107,10 @@ def build_metric_figure_alt_texts(metrics: list[dict[str, Any]]) -> dict[str, st
 
     metric_name = str(metrics[0].get("metric_name") or "metric")
     progression_values = [float(row["metric_value"]) for row in metrics if row.get("metric_value") is not None]
-    heatmap_values = [float(row["metric_value"]) if row.get("metric_value") is not None else 0.0 for row in metrics]
+    heatmap_values = [float(row["metric_value"]) for row in metrics if row.get("metric_value") is not None]
+    delta_source_values = [
+        float(row["metric_value"]) if row.get("metric_value") is not None else 0.0 for row in metrics
+    ]
     sample_counts = [int(row["n_samples"]) if row.get("n_samples") else 0 for row in metrics]
 
     if progression_values:
@@ -122,16 +125,30 @@ def build_metric_figure_alt_texts(metrics: list[dict[str, Any]]) -> dict[str, st
             "An empty metric-progression chart contains no numeric generation values, so no trend is inferred."
         )
 
+    missing_values = len(metrics) - len(heatmap_values)
+    if heatmap_values:
+        heatmap_range = (
+            f"metric values range from {_format_metric(min(heatmap_values))} "
+            f"to {_format_metric(max(heatmap_values))}"
+        )
+    else:
+        heatmap_range = "no numeric metric values are available"
+    missing_note = (
+        f"; {missing_values} generation(s) have no numeric metric value" if missing_values else ""
+    )
     heatmap = (
         f"A two-row heatmap compares {metric_name} and sample count across {len(metrics)} generation(s); "
-        f"metric values range from {_format_metric(min(heatmap_values))} to {_format_metric(max(heatmap_values))}, "
-        f"and sample counts range from {min(sample_counts)} to {max(sample_counts)}."
+        f"{heatmap_range}{missing_note}, and sample counts range from {min(sample_counts)} "
+        f"to {max(sample_counts)}."
     )
 
     if len(metrics) < 2:
         delta = "A placeholder panel states that at least two generations are required to calculate a metric delta."
     else:
-        delta_values = [heatmap_values[index + 1] - heatmap_values[index] for index in range(len(heatmap_values) - 1)]
+        delta_values = [
+            delta_source_values[index + 1] - delta_source_values[index]
+            for index in range(len(delta_source_values) - 1)
+        ]
         positive = sum(value > 0 for value in delta_values)
         negative = sum(value < 0 for value in delta_values)
         zero = sum(value == 0 for value in delta_values)
@@ -179,7 +196,7 @@ def write_figure_registry(project_root: Path) -> Path:
                 "label": spec.figure_id,
                 "filename": spec.filename,
                 "caption": spec.caption,
-                "generated_by": "src.figures",
+                "generated_by": "template_sia.figures",
                 "metadata": {"alt_text": alt_text},
             }
         )

@@ -125,7 +125,7 @@ model-performance claim.
 Run the focused test gate from the standalone project root:
 
 ```bash
-uv run pytest tests/ --cov=src/template_sia --cov-fail-under=90 -m "not requires_ollama"
+.venv/bin/python -m pytest tests/ --cov=src/template_sia --cov-fail-under=90 -m "not requires_ollama"
 ```
 
 From the monorepo root, the selected Stage 01 test lane is a separate operation:
@@ -194,7 +194,7 @@ separate run against the selected local model.
 
 - Forward backlog: [`TODO.md`](TODO.md).
 - Copy-and-customize config: [`docs/manuscript/config.yaml.example`](docs/manuscript/config.yaml.example).
-- Project validation: `uv run pytest tests/ --cov=src/template_sia --cov-fail-under=90 -m "not requires_ollama"`.
+- Project validation: `.venv/bin/python -m pytest tests/ --cov=src/template_sia --cov-fail-under=90 -m "not requires_ollama"`.
 - CI workflow: [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 - Monorepo-only drift validation: `uv run python scripts/audit/check_template_drift.py --strict` (requires a `docxology/template` checkout).
 

@@ -56,7 +56,7 @@ pinned image explicitly before its SIA test cells.
 
 ```bash
 # Default CI-equivalent (from this standalone project root)
-uv run pytest tests/ --cov=src/template_sia --cov-fail-under=90 -m "not requires_ollama"
+.venv/bin/python -m pytest tests/ --cov=src/template_sia --cov-fail-under=90 -m "not requires_ollama"
 
 # Monorepo-only selected test lane (from the docxology/template checkout root)
 uv run python scripts/pipeline/stage_01_test.py --project templates/template_sia --project-only

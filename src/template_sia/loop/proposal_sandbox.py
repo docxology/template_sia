@@ -15,7 +15,7 @@ from infrastructure.core.subprocess_policy import BoundedSubprocessResult, Subpr
 from .proposal_domain import LiveCapabilityBlocked, LiveProposalFailed
 from .proposal_watchdog import CONTAINER_BOOTSTRAP, ControllerHeartbeat
 
-SOURCE_PATH = "projects/templates/template_sia/src/template_sia/loop/proposal_sandbox.py"
+SOURCE_PATH = "src/template_sia/loop/proposal_sandbox.py"
 _IMAGE_ID = re.compile(r"^sha256:[0-9a-f]{64}$")
 
 

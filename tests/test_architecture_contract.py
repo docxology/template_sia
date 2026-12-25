@@ -33,3 +33,12 @@ def test_cli_imports_project_adapter_and_script_implementation_is_absent() -> No
     script = PROJECT_ROOT / "scripts" / "run_sia_loop.py"
     assert "template_sia.loop.loop" in _imported_modules(script)
     assert not (PROJECT_ROOT / "scripts" / "sia_loop_impl.py").exists()
+
+
+def test_standalone_packaging_has_no_parent_path_dependency() -> None:
+    """Standalone uv metadata must not point at a monorepo ancestor."""
+    pyproject = (PROJECT_ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    assert "[tool.uv.sources]" not in pyproject
+
+    lock = (PROJECT_ROOT / "uv.lock").read_text(encoding="utf-8")
+    assert "../../../" not in lock

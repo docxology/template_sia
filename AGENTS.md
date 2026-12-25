@@ -26,7 +26,7 @@ Decision memory and verifier hardening follow [`docs/rules/memory_and_decision_r
 
 | Command | Behaviour |
 | --- | --- |
-| `uv run python scripts/run_sia_loop.py` | Fixture replay (deterministic) |
+| `.venv/bin/python scripts/run_sia_loop.py` | Fixture replay (deterministic) |
 | `… --live-sia` | Fixed reference subprocess diagnostics; unchanged target code, no live proposal acceptance |
 | `… --live-proposals --model <name> --container-image sha256:<id>` | Actual local Ollama threshold proposals; Docker-only evaluation, at most three generations, exact rollback, frozen held-out scoring |
 
@@ -50,7 +50,7 @@ for the sandbox and evidence contract.
 
 The harness exposes two validation surfaces:
 
-1. **Layout gate** — `uv run python -m infrastructure.sia.cli validate <task_dir>`
+1. **Layout gate** — `.venv/bin/python -m infrastructure.sia.cli validate <task_dir>`
    (add `--json`) checks the required task directory structure (`validate_task_dir`
    in `infrastructure/sia/task_layout.py`) and exits non-zero with a message on an
    invalid or missing task — missing required directories, the public-data file, or
@@ -65,7 +65,7 @@ The harness exposes two validation surfaces:
 ## Testing
 
 ```bash
-uv run pytest tests/ -m "not requires_ollama" -v
+.venv/bin/python -m pytest tests/ -m "not requires_ollama" -v
 ```
 
 From the `docxology/template` monorepo checkout, the equivalent selection is:

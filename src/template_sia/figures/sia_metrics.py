@@ -12,6 +12,7 @@ The module is self-contained and headless (MPLBACKEND=Agg).
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
 import matplotlib
 
@@ -54,10 +55,10 @@ def write_sia_metric_progression(project_root: Path) -> Path:
     out = figure_path(project_root, spec)
     out.parent.mkdir(parents=True, exist_ok=True)
 
-    generations = [int(row["generation"]) for row in metrics]
-    values = [float(row["metric_value"]) for row in metrics if row.get("metric_value") is not None]
+    points = _metric_points(metrics)
+    gens = [generation for generation, _ in points]
+    values = [value for _, value in points]
     metric_name = metrics[0].get("metric_name", "metric") if metrics else "metric"
-    gens = generations[: len(values)]
 
     fig, ax = plt.subplots(figsize=(_FIG_W, _FIG_H))
     fig.patch.set_facecolor("white")
@@ -149,6 +150,15 @@ def write_sia_metric_progression(project_root: Path) -> Path:
     )
     plt.close(fig)
     return out
+
+
+def _metric_points(metrics: list[dict[str, Any]]) -> list[tuple[int, float]]:
+    """Pair each numeric metric value with its own generation label."""
+    return [
+        (int(row["generation"]), float(row["metric_value"]))
+        for row in metrics
+        if row.get("metric_value") is not None
+    ]
 
 
 def _fmt(value: float) -> str:

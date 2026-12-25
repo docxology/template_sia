@@ -17,7 +17,7 @@ from template_sia.figures import write_all_figures
 from template_sia.figures.figure_registry import FIGURE_SPECS, write_figure_registry
 from template_sia.figures.sia_generation_heatmap import write_sia_generation_heatmap
 from template_sia.figures.sia_improvement_delta import write_sia_improvement_delta
-from template_sia.figures.sia_metrics import _fmt, write_sia_metric_progression
+from template_sia.figures.sia_metrics import _fmt, _metric_points, write_sia_metric_progression
 from template_sia.loop.loop import run_sia_loop_project
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -241,3 +241,76 @@ def test_registry_alt_text_handles_empty_generation_history(tmp_path: Path, copy
     assert "no generation points" in alt["fig:sia-metric-progression"]
     assert "no metric data" in alt["fig:sia-generation-heatmap"]
     assert "at least two generations" in alt["fig:sia-improvement-delta"]
+
+
+def test_metric_points_preserve_own_generation_labels_with_null() -> None:
+    metrics = [
+        {"generation": 1, "metric_name": "accuracy", "metric_value": 0.5, "n_samples": 6},
+        {"generation": 2, "metric_name": "accuracy", "metric_value": None, "n_samples": 6},
+        {"generation": 3, "metric_name": "accuracy", "metric_value": 0.8, "n_samples": 6},
+    ]
+    assert _metric_points(metrics) == [(1, 0.5), (3, 0.8)]
+
+
+def test_heatmap_does_not_render_null_metric_as_zero(tmp_path: Path, copy_project_sandbox: Copy):
+    null_project = _make_minimal_project(
+        tmp_path / "null",
+        copy_project_sandbox,
+        generations=[
+            {"generation": 1, "evaluation": {"metric_name": "accuracy", "metric_value": 0.4, "n_samples": 3}},
+            {"generation": 2, "evaluation": {"metric_name": "accuracy", "metric_value": None, "n_samples": 4}},
+            {"generation": 3, "evaluation": {"metric_name": "accuracy", "metric_value": 0.8, "n_samples": 5}},
+        ],
+    )
+    zero_project = _make_minimal_project(
+        tmp_path / "zero",
+        copy_project_sandbox,
+        generations=[
+            {"generation": 1, "evaluation": {"metric_name": "accuracy", "metric_value": 0.4, "n_samples": 3}},
+            {"generation": 2, "evaluation": {"metric_name": "accuracy", "metric_value": 0.0, "n_samples": 4}},
+            {"generation": 3, "evaluation": {"metric_name": "accuracy", "metric_value": 0.8, "n_samples": 5}},
+        ],
+    )
+    null_out = write_sia_generation_heatmap(null_project)
+    zero_out = write_sia_generation_heatmap(zero_project)
+
+    assert null_out.is_file() and null_out.stat().st_size > 0
+    assert null_out.read_bytes() != zero_out.read_bytes()
+
+
+def test_registry_alt_text_handles_null_generation_metric(tmp_path: Path, copy_project_sandbox: Copy):
+    project = _make_minimal_project(
+        tmp_path,
+        copy_project_sandbox,
+        generations=[
+            {"generation": 1, "evaluation": {"metric_name": "accuracy", "metric_value": 0.4, "n_samples": 3}},
+            {"generation": 2, "evaluation": {"metric_name": "accuracy", "metric_value": None, "n_samples": 4}},
+            {"generation": 3, "evaluation": {"metric_name": "accuracy", "metric_value": 0.8, "n_samples": 5}},
+        ],
+    )
+
+    payload = json.loads(write_figure_registry(project).read_text(encoding="utf-8"))
+    alt = {record["label"]: record["metadata"]["alt_text"] for record in payload["figures"]}
+
+    assert "40.0% to 80.0%" in alt["fig:sia-generation-heatmap"]
+    assert "1 generation(s) have no numeric metric value" in alt["fig:sia-generation-heatmap"]
+    assert "40.0% to 80.0%" in alt["fig:sia-metric-progression"]
+    assert "from 0.0%" not in alt["fig:sia-generation-heatmap"]
+
+
+def test_registry_alt_text_handles_all_null_metric_values(tmp_path: Path, copy_project_sandbox: Copy):
+    project = _make_minimal_project(
+        tmp_path,
+        copy_project_sandbox,
+        generations=[
+            {"generation": 1, "evaluation": {"metric_name": "accuracy", "metric_value": None, "n_samples": 3}},
+            {"generation": 2, "evaluation": {"metric_name": "accuracy", "metric_value": None, "n_samples": 4}},
+        ],
+    )
+
+    payload = json.loads(write_figure_registry(project).read_text(encoding="utf-8"))
+    alt = {record["label"]: record["metadata"]["alt_text"] for record in payload["figures"]}
+
+    assert "no numeric metric values are available" in alt["fig:sia-generation-heatmap"]
+    assert "2 generation(s) have no numeric metric value" in alt["fig:sia-generation-heatmap"]
+    assert "no numeric generation values" in alt["fig:sia-metric-progression"]

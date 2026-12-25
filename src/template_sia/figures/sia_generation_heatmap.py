@@ -51,20 +51,20 @@ def write_sia_generation_heatmap(project_root: Path) -> Path:
         return out
 
     gen_labels = [f"Gen {row['generation']}" for row in metrics]
-    acc_vals = [float(row["metric_value"]) if row.get("metric_value") is not None else 0.0 for row in metrics]
+    acc_vals = [float(row["metric_value"]) if row.get("metric_value") is not None else None for row in metrics]
     n_vals = [int(row["n_samples"]) if row.get("n_samples") else 0 for row in metrics]
 
     max_n = max(n_vals) if n_vals else 1
 
     # matrix: shape (2, n_gen) — row 0: accuracy, row 1: normalised n_samples
     matrix = np.array(
-        [acc_vals, [v / max_n for v in n_vals]],
+        [[float("nan") if value is None else value for value in acc_vals], [v / max_n for v in n_vals]],
         dtype=float,
     )
 
     # raw annotation strings
     cell_text = [
-        [f"{v:.1%}" for v in acc_vals],
+        [f"{value:.1%}" if value is not None else "N/A" for value in acc_vals],
         [str(v) for v in n_vals],
     ]
 
@@ -75,14 +75,15 @@ def write_sia_generation_heatmap(project_root: Path) -> Path:
     fig, ax = plt.subplots(figsize=(fig_w, fig_h))
     fig.patch.set_facecolor("white")
 
-    im = ax.imshow(matrix, cmap=_CMAP, vmin=0.0, vmax=1.0, aspect="auto")
+    cmap = plt.get_cmap(_CMAP).with_extremes(bad=_GRID)
+    im = ax.imshow(np.ma.masked_invalid(matrix), cmap=cmap, vmin=0.0, vmax=1.0, aspect="auto")
 
     # cell annotations
     threshold = 0.55
     for row_i in range(matrix.shape[0]):
         for col_i in range(matrix.shape[1]):
             val = matrix[row_i, col_i]
-            text_color = "white" if val > threshold else _INK
+            text_color = _INK if np.isnan(val) else ("white" if val > threshold else _INK)
             ax.text(
                 col_i,
                 row_i,
