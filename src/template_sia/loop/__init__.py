@@ -1,7 +1,7 @@
 """Self-improvement loop cluster: the project adapter for the shared SIA
-harness, typed settings from ``manuscript/config.yaml``, the fail-closed
-approval contract for live forks, and the deterministic reference target
-agent for ``tasks/mini_classify``."""
+harness, typed settings from ``docs/manuscript/config.yaml`` (standalone) or
+``manuscript/config.yaml`` (monorepo), the fail-closed approval contract for live
+forks, and the deterministic reference target agent for ``tasks/mini_classify``."""
 
 from .approval import (
     APPROVAL_SCHEMA,

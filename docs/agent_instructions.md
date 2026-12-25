@@ -24,8 +24,8 @@ Read this file before modifying any file in this project.
 Before submitting changes, run from the standalone project root:
 
 ```bash
-uv run pytest tests/ --cov=src/template_sia --cov-fail-under=90 -m "not requires_ollama"
-uv run python -m infrastructure.sia.cli validate tasks/mini_classify
+.venv/bin/python -m pytest tests/ --cov=src/template_sia --cov-fail-under=90 -m "not requires_ollama"
+.venv/bin/python -m infrastructure.sia.cli validate tasks/mini_classify
 ```
 
 Monorepo-only drift validation (requires a `docxology/template` checkout):

@@ -25,9 +25,9 @@ the project root.
 From this repository's project root:
 
 ```bash
-uv run pytest tests/ --cov=src/template_sia --cov-fail-under=90 -m "not requires_ollama"
-uv run python scripts/run_sia_loop.py
-uv run python scripts/z_generate_manuscript_variables.py
+.venv/bin/python -m pytest tests/ --cov=src/template_sia --cov-fail-under=90 -m "not requires_ollama"
+.venv/bin/python scripts/run_sia_loop.py
+.venv/bin/python scripts/z_generate_manuscript_variables.py
 ```
 
 Monorepo-only stages require a `docxology/template` checkout:

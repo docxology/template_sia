@@ -6,7 +6,7 @@ Hydrated by `scripts/z_generate_manuscript_variables.py` from loop outputs:
 
 | Token | Source |
 | --- | --- |
-| `{{CONFIG_TITLE}}` | `manuscript/config.yaml` → `paper.title` |
+| `{{CONFIG_TITLE}}` | `docs/manuscript/config.yaml` → `paper.title` (standalone) |
 | `{{SIA_RUN_ID}}` | Identifier of the replayed/executed run |
 | `{{SIA_TASK_NAME}}` | `sia.task_name` from config |
 | `{{SIA_LIVE_MODE}}` | Whether the run was live or fixture-replay |
@@ -37,7 +37,7 @@ tasks/<task_name>/
 Validate from the project root with:
 
 ```bash
-uv run python -m infrastructure.sia.cli validate tasks/mini_classify
+.venv/bin/python -m infrastructure.sia.cli validate tasks/mini_classify
 ```
 
 ## `results.json` schema

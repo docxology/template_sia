@@ -31,3 +31,23 @@ def test_relative_markdown_links_resolve() -> None:
             if not (path.parent / target).resolve().exists():
                 broken.append(f"{path.relative_to(PROJECT_ROOT)}: {target}")
     assert not broken, "Broken relative links:\n" + "\n".join(broken)
+
+
+def test_standalone_source_and_metadata_have_no_stale_references() -> None:
+    forbidden = ("src." + "figures", "projects/templates/" + "template_sia/")
+    roots = (
+        PROJECT_ROOT / "src" / "template_sia",
+        PROJECT_ROOT / "data",
+        PROJECT_ROOT / "scripts",
+        PROJECT_ROOT / "output" / "figures",
+    )
+    offenders: list[str] = []
+    for root in roots:
+        for path in sorted(root.rglob("*")):
+            if not path.is_file() or path.suffix not in {".py", ".md", ".yaml", ".yml", ".json"}:
+                continue
+            text = path.read_text(encoding="utf-8", errors="ignore")
+            for token in forbidden:
+                if token in text:
+                    offenders.append(f"{path.relative_to(PROJECT_ROOT)}: {token}")
+    assert not offenders, "Stale standalone references:\n" + "\n".join(offenders)
