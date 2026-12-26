@@ -1,0 +1,3 @@
+# Abstract
+
+template_sia is a public docxology exemplar for the SIA (Self-Improvement Agent) evaluation harness: Meta → Target → Feedback generation loops with public/private task splits, deterministic fixture replay, fail-closed loop validation, and canonical generation artifacts. An opt-in local Ollama lane proposes one numeric classifier parameter, evaluates the resulting source in Docker, and records sandbox selection and exact rollback. This standard record is a placeholder-free overview; authored manuscript sections use generated template tokens hydrated from configuration and harness facts.

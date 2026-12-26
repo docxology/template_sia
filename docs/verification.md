@@ -15,3 +15,5 @@ python -m pytest -q
 ## Documentation gate
 
 Run `python scripts/check_docs_links.py` to verify relative links in public authoring documentation. The CI workflow runs this check before installing test dependencies.
+
+The manuscript config lists the placeholder-free `standard_record/` files alongside the authored token-injected render sections.
