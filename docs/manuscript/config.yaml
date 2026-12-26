@@ -30,6 +30,14 @@ publication:
     github_pages: "https://docxology.github.io/template_sia/"
     software_heritage: "https://archive.softwareheritage.org/browse/origin/?origin_url=https://github.com/docxology/template_sia"
 
+files:
+  - "00_abstract.md"
+  - "01_introduction.md"
+  - "02_methodology.md"
+  - "03_results.md"
+  - "04_conclusion.md"
+  - "99_references.md"
+
 keywords:
   - "self-improvement agents"
   - "benchmark harness"

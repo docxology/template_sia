@@ -243,3 +243,11 @@ performance. See
 [monorepo functional CI and hardening](https://github.com/docxology/template/blob/main/docs/development/ci.md)
 and [live numeric proposals](docs/live-numeric-proposals.md) for the commands
 and evidence each lane establishes.
+
+## License
+
+Released under the repository [LICENSE](LICENSE).
+
+## Citation
+
+See [CITATION.cff](CITATION.cff) for citation metadata.
