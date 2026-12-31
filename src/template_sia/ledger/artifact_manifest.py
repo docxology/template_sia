@@ -47,28 +47,54 @@ class ArtifactManifest:
         }
 
 
-def validate_artifact_manifest(payload: dict[str, object]) -> tuple[str, ...]:
-    """Return path, digest, and duplicate-entry findings for a manifest."""
+def validate_artifact_manifest(
+    payload: dict[str, object], *, project_root: Path | None = None
+) -> tuple[str, ...]:
+    """Check manifest structure and, with a project root, the registered output bytes."""
     raw_entries = payload.get("entries")
     if not isinstance(raw_entries, list):
         return ("entries must be a list",)
     issues: list[str] = []
     seen: set[str] = set()
+    root = project_root.resolve() if project_root is not None else None
+    if root is not None and (not raw_entries or payload.get("issues") != []):
+        issues.append("expected a nonempty manifest without recorded issues")
     for index, raw in enumerate(raw_entries):
         if not isinstance(raw, dict):
             issues.append(f"entry {index} must be an object")
             continue
-        path = str(raw.get("path", ""))
-        if not path or Path(path).is_absolute() or ".." in Path(path).parts:
+        path = raw.get("path")
+        if not isinstance(path, str) or not path:
             issues.append(f"entry {index} has an unsafe path")
+            continue
         if path in seen:
             issues.append(f"entry {index} duplicates path {path}")
         seen.add(path)
-        digest = str(raw.get("sha256", ""))
-        if not re.fullmatch(r"[0-9a-f]{64}", digest):
+        if Path(path).is_absolute() or ".." in Path(path).parts:
+            issues.append(f"entry {index} has an unsafe path")
+            continue
+        digest = raw.get("sha256")
+        if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
             issues.append(f"entry {index} has an invalid sha256")
-        if not isinstance(raw.get("size_bytes"), int) or int(raw["size_bytes"]) < 0:
+        size = raw.get("size_bytes")
+        if type(size) is not int or size < 0:
             issues.append(f"entry {index} has an invalid size_bytes")
+        if root is None:
+            continue
+        target = root / path
+        if (not path.startswith("output/") or Path(path).as_posix() != path
+                or path == "output/reports/artifact_manifest.json" or target.resolve() != target):
+            issues.append(f"unsafe snapshot path: {path}")
+            continue
+        if raw.get("contract_match") is not True:
+            issues.append(f"undeclared artifact: {path}")
+        if not target.is_file():
+            issues.append(f"missing artifact: {path}")
+            continue
+        if target.stat().st_size != size:
+            issues.append(f"changed size: {path}")
+        if compute_sha256(target) != digest:
+            issues.append(f"changed digest: {path}")
     return tuple(issues)
 
 
