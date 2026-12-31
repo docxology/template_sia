@@ -18,6 +18,18 @@ Run `python scripts/check_docs_links.py` to verify relative links in public auth
 
 The manuscript config lists the placeholder-free `standard_record/` files alongside the authored token-injected render sections.
 
+## Container reference
+
+The vendored `_template_resources/infrastructure/docker/` assets are
+reference-only. `docker-compose.yml` expects the canonical
+`<project>/infrastructure/docker/` layout with root `pyproject.toml`,
+`uv.lock`, and `.python-version` (pinned `3.14`). Materialize the directory
+before invoking Compose, as documented in
+[`_template_resources/infrastructure/docker/README.md`](../_template_resources/infrastructure/docker/README.md).
+`tests/test_docker_reference_inputs.py` verifies the Dockerfile dependency
+`COPY` inputs, root runtime pin and materialized Compose build context
+offline; no container build or Docker daemon is exercised.
+
 ## Publication snapshot
 
 In a prepared standalone checkout, use
