@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -70,6 +71,19 @@ def test_figures_are_deterministic_pngs(tmp_path: Path, copy_project_sandbox: Co
         assert path.stat().st_size > 0
         assert path.suffix == ".png"
     assert project / "output" / "figures" / "figure_registry.json" in first
+
+
+def test_published_figure_links_resolve_to_registered_images() -> None:
+    figures = PROJECT_ROOT / "output/figures"
+    found = []
+    for source in _MANUSCRIPT_SECTIONS:
+        page = PROJECT_ROOT / "output/manuscript" / source.name
+        for link in re.findall(r"!\[.*?\]\(([^)]+)\)", page.read_text(encoding="utf-8")):
+            target = (page.parent / link).resolve(strict=True)
+            assert target.is_file() and target.parent == figures
+            assert link == f"../figures/{target.name}"
+            found.append(target.name)
+    assert sorted(found) == sorted(spec.filename for spec in FIGURE_SPECS)
 
 
 def test_figure_specs_match_manuscript():

@@ -6,9 +6,11 @@ import shutil
 from collections.abc import Callable
 from pathlib import Path
 
+import pytest
+from infrastructure.rendering.manuscript_injection import substitute_manuscript_text
 from template_sia.loop.loop import build_run_config, run_sia_loop_project
 from template_sia.loop.loop_config import load_sia_settings
-from template_sia.manuscript.reports import compute_variables, format_metric
+from template_sia.manuscript.reports import compute_variables, figure_sections, format_metric
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
@@ -63,3 +65,31 @@ def test_load_sia_settings_non_dict_yaml(tmp_path: Path):
     settings = load_sia_settings(tmp_path)
     assert settings.task_name == "mini_classify"
     assert settings.live is False
+
+
+def test_figure_sections_rebase_only_images_and_keep_attributes(tmp_path: Path) -> None:
+    source = tmp_path / "manuscript/02_methodology.md"
+    source.parent.mkdir()
+    original = (
+        "See `../output/figures/example.png`.\n"
+        "![{{CAPTION}}](../output/figures/example.png){#fig:example width=60%}\n"
+        "![Remote](https://example.org/figure.png)\n"
+    )
+    source.write_text(original, encoding="utf-8")
+    with pytest.raises(ValueError, match="CAPTION"):
+        figure_sections(tmp_path, {}, substitute_manuscript_text)
+    sections = figure_sections(tmp_path, {"CAPTION": "Example"}, substitute_manuscript_text)
+    assert sections[tmp_path / "output/manuscript" / source.name] == (
+        "See `../output/figures/example.png`.\n"
+        "![Example](../figures/example.png){#fig:example width=60%}\n"
+        "![Remote](https://example.org/figure.png)\n"
+    )
+    assert source.read_text(encoding="utf-8") == original
+
+
+def test_figure_sections_match_fresh_replay_inputs() -> None:
+    root = Path(__file__).resolve().parents[2]
+    sections = figure_sections(root, compute_variables(root), substitute_manuscript_text)
+    assert {p.name for p in sections} == {"02_methodology.md", "03_results.md"}
+    for path, text in sections.items():
+        assert path.read_text(encoding="utf-8") == text

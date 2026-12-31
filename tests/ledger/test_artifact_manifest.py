@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
+import subprocess
 from pathlib import Path
 
 from template_sia.ledger.artifact_manifest import (
@@ -95,3 +97,68 @@ def test_artifact_manifest_rejects_path_traversal_and_duplicate_rows() -> None:
 
     assert any("unsafe path" in issue for issue in issues)
     assert any("duplicates" in issue for issue in issues)
+
+
+def test_published_manifest_matches_the_actual_files() -> None:
+    root = Path(__file__).resolve().parents[2]
+    manifest = root / "output/reports/artifact_manifest.json"
+    payload = json.loads(manifest.read_text(encoding="utf-8"))
+    assert not validate_artifact_manifest(payload, project_root=root)
+    report_path = manifest.with_name("validation_report.json")
+    report = json.loads(report_path.read_bytes())
+    assert report["checks"]["Artifact manifest"] is True
+    assert all(passed is True for passed in report["checks"].values())
+    receipt = json.loads(manifest.with_name("rendered_provenance.json").read_bytes())
+    for name, path in (("artifact_manifest", manifest), ("validation_report", report_path)):
+        expected = {
+            "path": path.relative_to(root).as_posix(),
+            "size_bytes": path.stat().st_size,
+            "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        }
+        assert receipt["evidence_files"][name] == expected
+        if name == "artifact_manifest":
+            assert report["validated_inputs"][name] == expected
+    assert report["validated_inputs"]["fingerprints"] == receipt["fingerprints"]
+    paths = {row["path"] for row in payload["entries"]}
+    controls = {
+        f"output/reports/{name}" for name in (
+            "artifact_manifest.json", "evidence_registry.json", "output_statistics.json", "output_statistics.txt",
+            "rendered_provenance.json", "validation_report.json", "validation_report.md",
+        )
+    }
+    if (root / ".git").exists():
+        listing = subprocess.check_output(["git", "-C", str(root), "ls-files", "-z", "--", "output/"])
+        tracked = {name.decode("utf-8") for name in listing.split(b"\0") if name}
+    else:
+        tracked = {p.relative_to(root).as_posix() for p in (root / "output").rglob("*") if p.is_file()}
+    assert paths == tracked - controls
+    assert payload["inventory_mode"] == "stable-shippable-output-v1"
+    statistics = json.loads((root / "output/reports/output_statistics.json").read_text(encoding="utf-8"))
+    assert statistics["total_files"] == len(paths)
+    assert f"Total Files: {len(paths)}" in (root / "output/reports/output_statistics.txt").read_text().splitlines()
+    assert {
+        "output/figures/figure_registry.json",
+        "output/manuscript/02_methodology.md",
+        "output/manuscript/03_results.md",
+        "output/reports/test_results.json",
+        "output/reports/test_results.md",
+    } <= paths
+
+
+def test_snapshot_validation_reads_bytes_even_for_an_all_pass_manifest(tmp_path: Path) -> None:
+    path = tmp_path / "output/report.md"
+    path.parent.mkdir()
+    path.write_bytes(b"first")
+    manifest = write_artifact_manifest(tmp_path, [path])
+    payload = json.loads(manifest.read_text(encoding="utf-8"))
+    assert validate_artifact_manifest(payload, project_root=tmp_path) == ()
+    path.write_bytes(b"other")
+    assert validate_artifact_manifest(payload, project_root=tmp_path) == ("changed digest: output/report.md",)
+    path.write_bytes(b"shorter")
+    assert "changed size: output/report.md" in validate_artifact_manifest(payload, project_root=tmp_path)
+    path.unlink()
+    assert "missing artifact: output/report.md" in validate_artifact_manifest(payload, project_root=tmp_path)
+    path.symlink_to(manifest)
+    assert "unsafe snapshot path: output/report.md" in validate_artifact_manifest(payload, project_root=tmp_path)
+    payload["entries"][0]["path"] = "output/reports/artifact_manifest.json"
+    assert any("unsafe snapshot path" in issue for issue in validate_artifact_manifest(payload, project_root=tmp_path))

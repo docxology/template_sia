@@ -74,6 +74,18 @@ def test_generate_manuscript_variables_script(
     )
     assert proc.returncode == 0, proc.stderr
     assert (project / "output" / "data" / "manuscript_variables.json").is_file()
+    pages = project / "output/manuscript"
+    for page in ("02_methodology.md", "03_results.md"):
+        assert "](../figures/" in (pages / page).read_text(encoding="utf-8")
+    sentinel = pages / "README.md"
+    sentinel.write_text("Preserve this guide.", encoding="utf-8")
+    (pages / "03_results.md").unlink()
+    subprocess.run(
+        [sys.executable, str(project / "scripts/z_generate_manuscript_variables.py"), "--figure-sections-only"],
+        cwd=project, env=_script_env(), check=True, capture_output=True,
+    )
+    assert sentinel.read_text(encoding="utf-8") == "Preserve this guide."
+    assert "](../figures/" in (pages / "03_results.md").read_text(encoding="utf-8")
 
 
 def test_hydration_uses_configured_run_id(
