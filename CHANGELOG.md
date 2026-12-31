@@ -13,6 +13,10 @@ All notable changes to this project are documented here.
 - Regenerated the PDF, HTML, manifest, statistics and validation reports
   with Template 13bf006c. The [snapshot checks](docs/verification.md)
   verify both the output bytes and the validation report's manifest digest.
+- Document that the vendored Docker assets are reference-only and must be
+  materialized at `infrastructure/docker/` before Compose use, add the root
+  `.python-version` runtime pin, and test the Dockerfile dependency `COPY`
+  inputs and materialized Compose build context offline.
 
 ## [0.2.0] - 2026-12-25
 
